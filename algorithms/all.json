@@ -557,7 +557,7 @@
     {
       "i": "E",
       "s": "./images/pll/E.png",
-      "f": "R2 U R’ U’ y <span class=\"formula f-RURiUi\">R U R’ U’</span> <span class=\"formula f-RURiUi\">R U R’ U’</span> R U R’ y’ R U’ R2"
+      "f": "R <span class=\"formula f-RURiUi\">R U R’ U’</span> y <span class=\"formula f-RURiUi\">R U R’ U’</span> <span class=\"formula f-RURiUi\">R U R’ U’</span> R U R’ y’ R U’ R2"
     },
     {
       "i": "Ra",
