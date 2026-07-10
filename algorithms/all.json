@@ -568,7 +568,8 @@
     {
       "i": "Rb",
       "s": "./images/pll/Rb.png",
-      "f": "R’ U2 R U2 R’ F <span class=\"formula f-RURiUi\">R U R’ U’</span> R’ F’ R2"
+      "f": "R’ U2 R U2 R’ F <span class=\"formula f-RURiUi\">R U R’ U’</span> R’ F’ R2",
+      "scramble": 1
     },
     {
       "i": "Na",
