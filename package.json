@@ -1,0 +1,14 @@
+{
+  "name": "speedcubing-algoritms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SpeedCubing Algorithms (F2L/OLL/PLL) viewer",
+  "scripts": {
+    "start": "browser-sync start --config js/bs-config.js"
+  },
+  "author": "Nicolae Matei",
+  "license": "ISC",
+  "devDependencies": {
+    "browser-sync": "^3.0.4"
+  }
+}

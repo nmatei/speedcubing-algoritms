@@ -14,3 +14,15 @@ Preview [Speed-Cubing App](https://nmatei.github.io/speedcubing-algoritms/)
 - [ ] Add timer inside each algorithm and show average of them
 - [ ] sort by algorithm average (to practice those)
 - [ ] Add 4x4 algorithms
+
+## Development
+
+```
+npm install
+npm start
+```
+
+`npm start` serves the app locally and reloads the browser when files change.
+
+- [AGENTS.md](AGENTS.md) - instructions for AI coding agents
+- [Code style](.docs/CODE-STYLE.md) - conventions used in this code
