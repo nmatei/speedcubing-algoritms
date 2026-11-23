@@ -1,7 +1,7 @@
 # speedcubing-algoritms
 
 A static web page that shows Rubik's cube speedcubing algorithms (F2L, OLL, PLL) as
-tiles, with favorites, a scramble for each algorithm and a print view. Personal project,
+tiles, with favorites, a scramble and a timer for each algorithm and a print view. Personal project,
 used by cubers through GitHub Pages: https://nmatei.github.io/speedcubing-algoritms/
 
 ## Stack
@@ -26,7 +26,9 @@ used by cubers through GitHub Pages: https://nmatei.github.io/speedcubing-algori
 There is no CI and no verify command. `npm install` and `npm start` were verified by
 running them on the owner's machine (Node and npm already installed). To check a change,
 run `npm start` and look at the page in the browser, including the print preview when
-CSS changes.
+CSS changes. Without a visible browser: serve the repo root with
+`python3 -m http.server` and drive headless Chrome through `--remote-debugging-port`
+(phone widths, touch, keys, print media and screenshots all work this way).
 
 `npm start` runs `browser-sync` with `js/bs-config.js`: it serves the repo root, opens
 the browser and reloads when `index.html`, `css/`, `js/`, `algorithms/` or `images/`
@@ -34,7 +36,8 @@ change. Opening `index.html` from `file://` does not work, because the page load
 `algorithms/all.json` with `$.ajax`.
 
 ## Layout
-- `index.html` — the only page: navbar with filters, the `#algorithms` list, the modal.
+- `index.html` — the only page: navbar with filters, the `#algorithms` list, the modals
+  (`#algModal`, `#reportModal`) and the `#timer` overlay.
 - `js/app.js` — all app logic, in the global `SpeedCubing` object.
 - `js/bs-config.js` — `browser-sync` config for `npm start`. Node only, not loaded by the page.
 - `css/style.css` — screen styles. `css/print.css` — overrides for `media="print"`.
@@ -85,6 +88,14 @@ API). Every push to `master` publishes the whole repo root.
   the list is unknown (`// TODO find why?`); do not remove or extend it without asking.
 - `js/save.js` is not part of the app. It holds the console snippets once used to scrape
   the algorithms from another site, and `index.html` does not load it.
+- Tiles are floated, so a tile taller than the others breaks the rows under it. On
+  phones the rows are kept by `clear: left` on `nth-child` and a fixed `.f-text` height
+  in `css/style.css`; anything added to a tile must not change its height (the marks are
+  positioned in the corner, and the time row is on every tile, `∞` when there is no
+  time, for this reason).
+- The navbar collapses below 1200px (`navbar-expand-xl`), because the button groups do
+  not fit on one row under that. The overlay rules in `css/style.css` use the same
+  breakpoint; change both together.
 - GitHub Pages publishes everything in the repo root, so any file added there becomes
   public at the site URL.
 
@@ -101,6 +112,15 @@ API). Every push to `master` publishes the whole repo root.
   mode (`body.f-icons`) the CSS hides its text and shows a symbol instead.
 - Favorites — the algorithms the user ticked in the modal; the "Favorites" filter shows
   only those.
+- Known — the algorithms the user ticked as known in the modal (`settings.known`, saved
+  by name like favorites). `listType` is `all`, `favorites`, `known` or `learn`
+  ("To learn" = not known). The navbar has no "All" button: the three filters are
+  on/off buttons, one at a time, and none checked means `all`.
+- Time — `settings.times[<name>]` is `[average in ms, number of solves]`. Single results
+  are not kept. `settings.sort` is `default` or `slow` (slowest first).
+- Timer — the `#timer` overlay. Opened on an algorithm, the result goes into its time
+  only when the user presses "Add to average". Opened from the navbar, it shows a random
+  scramble and saves nothing. Report — the list of timed algorithms, slowest first.
 
 ## Documentation
 Longer-form context lives in `.docs/`. This is an index, not a reading list. Do NOT open

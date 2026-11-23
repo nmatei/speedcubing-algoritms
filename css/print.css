@@ -24,5 +24,19 @@ body{
     -webkit-print-color-adjust:exact;
 }
 
-
-
+/* screen-only parts */
+body {
+    padding-top: 0;
+}
+#settings {
+    position: static;
+}
+#timer, .algorithm .f-time, .algorithm .f-marks {
+    display: none !important;
+}
+.algorithm.f-known {
+    border-color: #29a7e1;
+}
+.algorithm:nth-child(n) {
+    clear: none;
+}

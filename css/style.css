@@ -1,9 +1,102 @@
 html, body {
     height:100%;
 }
+body {
+    padding-top: 62px;
+}
+body.f-timer {
+    overflow: hidden;
+}
 
-#settings {
-
+#settings .f-group {
+    display: inline-block;
+    margin-right: 14px;
+}
+#settings .f-label {
+    margin-right: 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #8898a9;
+}
+/* off = dark, on = blue, the same for every group */
+#settings .btn-group-toggle .btn {
+    background: #495057;
+    border-color: #5d666e;
+    color: #ced4da;
+    box-shadow: none;
+}
+#settings .btn-group-toggle .btn.active {
+    background: #007bff;
+    border-color: #007bff;
+    color: #ffffff;
+}
+.f-icon {
+    width: 18px;
+    height: 18px;
+    margin-top: -3px;
+    vertical-align: middle;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+.f-fav {
+    color: #ffc107;
+}
+.f-ok {
+    color: #28a745;
+    font-weight: bold;
+}
+@media (min-width: 1200px) {
+    #settings .navbar-form, .navbar-tools {
+        white-space: nowrap;
+    }
+}
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+    /* no room for the group labels next to the groups */
+    #settings .f-label {
+        display: none;
+    }
+}
+#settings .btn.active .f-ok {
+    color: #ffffff;
+}
+.navbar-tools .btn {
+    margin-left: 4px;
+}
+@media (max-width: 1199.98px) {
+    /* the menu opens over the algorithms, it does not push them down */
+    #settings .navbar-collapse {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-height: calc(100vh - 62px);
+        overflow-y: auto;
+        background: #343a40;
+        border-top: 1px solid #454d55;
+        box-shadow: 0 8px 12px rgba(0, 0, 0, 0.5);
+    }
+    #settings .navbar-form {
+        padding: 6px 16px;
+    }
+    #settings .f-group {
+        display: block;
+        margin: 0 0 10px 0;
+    }
+    #settings .f-label {
+        display: block;
+        margin: 0 0 3px 2px;
+    }
+    #settings .navbar-form .btn-group {
+        display: flex;
+    }
+    #settings .navbar-form .btn {
+        flex: 1 1 0;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
 }
 #algorithms {
     padding: 5px;
@@ -37,8 +130,32 @@ h3 {
     margin: 5px;
     cursor: pointer;
 }
+.algorithm.f-known {
+    border-color: #28a745;
+}
 .algorithm.f-skip {
     border-color: red;
+}
+.algorithm .f-marks {
+    position: absolute;
+    top: 0;
+    right: 3px;
+    font-size: 13px;
+    line-height: 16px;
+}
+/* on every tile, so all tiles keep the same height */
+.algorithm .f-time {
+    height: 14px;
+    line-height: 14px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: bold;
+    color: #6c757d;
+}
+.algorithm .f-time.f-none {
+    font-size: 14px;
+    font-weight: normal;
+    color: #ced4da;
 }
 .scramble {
     font-weight: bold;
@@ -63,6 +180,53 @@ h3 {
     top: 2px;
     left: 2px;
     color: #29a7e1;
+}
+
+@media (max-width: 767.98px) {
+    /* 6 on a row */
+    .algorithm {
+        width: calc(16.666% - 10px);
+        min-height: 0;
+    }
+    /* start each row on the left, even when a tile above is taller */
+    .algorithm:nth-child(6n+1) {
+        clear: left;
+    }
+}
+@media (max-width: 575.98px) {
+    /* 3 on a row, sharing the whole width */
+    #algorithms {
+        padding: 3px;
+    }
+    .algorithm {
+        width: calc(33.333% - 6px);
+        margin: 3px;
+    }
+    .algorithm:nth-child(3n+1) {
+        clear: left;
+    }
+    .algorithm .f-text {
+        font-size: 12px;
+        height: 24px;
+        line-height: 24px;
+    }
+    .algorithm .f-text .formula {
+        line-height: 16px;
+    }
+    .algorithm:before, .algorithm .f-time {
+        font-size: 12px;
+    }
+    .algorithm .f-marks {
+        font-size: 16px;
+        line-height: 20px;
+    }
+    .algorithm .f-time {
+        height: 16px;
+        line-height: 16px;
+    }
+    .algorithm .f-time.f-none {
+        font-size: 16px;
+    }
 }
 
 #algModal .modal-body {
@@ -146,4 +310,186 @@ body.f-icons .f-text .formula {
 body.f-icons .f-text .formula:before{
     font-size: 8px;
     /*font-size: 1vw;*/
+}
+
+#algModal .modal-footer {
+    flex-wrap: wrap;
+}
+.f-check {
+    position: relative;
+    margin: 0 6px 0 0;
+    cursor: pointer;
+}
+.f-check input {
+    position: absolute;
+    opacity: 0;
+}
+.f-check span {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid #ced4da;
+    border-radius: 20px;
+    color: #6c757d;
+}
+.f-check input:focus + span {
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+.f-check-favorite span:before {
+    content: '☆ ';
+}
+.f-check-favorite input:checked + span {
+    background: #fff8e1;
+    border-color: #ffc107;
+    color: #a67c00;
+}
+.f-check-favorite input:checked + span:before {
+    content: '★ ';
+    color: #ffc107;
+}
+.f-check-known span:before {
+    content: '○ ';
+}
+.f-check-known input:checked + span {
+    background: #e6f4ea;
+    border-color: #28a745;
+    color: #1e7e34;
+}
+.f-check-known input:checked + span:before {
+    content: '✓ ';
+}
+.alg-time {
+    margin-top: 10px;
+    font-size: 16px;
+    font-weight: normal;
+}
+#algModal .modal-body .alg-time {
+    text-align: right;
+}
+
+#reportModal .f-summary {
+    margin-bottom: 10px;
+}
+#reportModal .badge {
+    font-size: 13px;
+    font-weight: normal;
+    margin-bottom: 4px;
+}
+#reportModal td {
+    vertical-align: middle;
+    white-space: nowrap;
+}
+#reportModal tr[data-alg-id] {
+    cursor: pointer;
+}
+#reportModal td img {
+    width: 36px;
+    background: #ffffff;
+}
+#reportModal .f-bar-cell {
+    width: 40%;
+}
+#reportModal .f-bar {
+    height: 10px;
+    min-width: 2px;
+    border-radius: 5px;
+    background: #dc3545;
+}
+
+#timer {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1060;
+    padding: 15px;
+    overflow: auto;
+    background: #212529;
+    color: #ffffff;
+    text-align: center;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+body.f-timer #timer {
+    display: block;
+}
+#timer-close {
+    color: #ffffff;
+    font-size: 40px;
+    padding: 0 10px;
+}
+#timer-info {
+    min-height: 120px;
+}
+#timer-info img {
+    width: 100px;
+    background: #ffffff;
+    border-radius: 5px;
+    margin-bottom: 5px;
+}
+#timer-info .f-formula {
+    font-size: 20px;
+    font-weight: bold;
+}
+#timer-info .scramble {
+    margin-top: 5px;
+    font-size: 18px;
+    color: #29a7e1;
+}
+/* 7 segment digits drawn by SpeedCubing.timeDigits, 1em high */
+#timer-time {
+    margin: 15px 0;
+    font-size: 21vw;
+    line-height: 1;
+    white-space: nowrap;
+    -webkit-transform: skewX(-8deg);
+    transform: skewX(-8deg);
+}
+#timer-time svg {
+    height: 1em;
+    fill: rgba(255, 255, 255, 0.06);
+}
+#timer-time .f-digit {
+    width: 0.667em;
+}
+#timer-time .f-dot {
+    width: 0.167em;
+}
+#timer-time .f-on {
+    fill: currentColor;
+}
+@media (min-width: 768px) {
+    #timer-time {
+        font-size: 160px;
+    }
+}
+#timer.f-holding #timer-time {
+    color: #dc3545;
+}
+#timer.f-ready #timer-time {
+    color: #28a745;
+}
+#timer-hint {
+    color: #8898a9;
+}
+#timer-result {
+    display: none;
+    margin-top: 15px;
+}
+#timer.f-alg.f-stopped #timer-result {
+    display: block;
+}
+#timer-avg {
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+#timer-result .btn {
+    margin: 0 4px;
+    padding: 10px 18px;
+}
+body.f-icons #timer-info .formula:before {
+    font-size: 20px;
 }

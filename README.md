@@ -11,8 +11,11 @@ Preview [Speed-Cubing App](https://nmatei.github.io/speedcubing-algoritms/)
 - [x] Show one algorithm in popup (+scramble)
 - [x] Mark algorithm as Favorite
 - [ ] Show algorithms for beginers
-- [ ] Add timer inside each algorithm and show average of them
-- [ ] sort by algorithm average (to practice those)
+- [x] Mark algorithm as Known, show only Known or To learn
+- [x] Timer inside each algorithm, the result can be added to its average
+- [x] Simple timer with a random scramble
+- [x] Sort by algorithm average (to practice the slowest)
+- [x] Report with the slowest algorithms
 - [ ] Add 4x4 algorithms
 
 ## Development
