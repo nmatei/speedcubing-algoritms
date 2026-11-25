@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <!--<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />-->
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    <meta name="theme-color" content="#343a40"/>
 
     <title>SpeedCubing</title>
 
@@ -142,15 +145,25 @@
 </div>
 
 <div id="timer" class="f-idle">
-    <button type="button" class="close" id="timer-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    <div id="timer-header">
+        <button type="button" class="btn btn-sm btn-outline-light" id="timer-session-new">New session</button>
+        <button type="button" class="btn btn-sm btn-outline-light" id="timer-reset">Reset</button>
+        <h5 id="timer-title"></h5>
+        <button type="button" class="close" id="timer-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
     <div id="timer-info"></div>
     <div id="timer-time"></div>
     <div id="timer-hint"></div>
+    <div id="timer-session">
+        <div id="timer-session-avg"></div>
+        <ol id="timer-session-list"></ol>
+    </div>
     <div id="timer-result">
         <div id="timer-avg"></div>
         <button type="button" class="btn btn-success" id="timer-add">Add to average</button>
         <button type="button" class="btn btn-outline-light" id="timer-discard">Discard</button>
     </div>
+    <div id="timer-cover"></div>
 </div>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>

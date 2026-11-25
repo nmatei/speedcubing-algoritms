@@ -120,7 +120,10 @@ API). Every push to `master` publishes the whole repo root.
   are not kept. `settings.sort` is `default` or `slow` (slowest first).
 - Timer — the `#timer` overlay. Opened on an algorithm, the result goes into its time
   only when the user presses "Add to average". Opened from the navbar, it shows a random
-  scramble and saves nothing. Report — the list of timed algorithms, slowest first.
+  scramble and keeps a session: the list of solves and their average, in memory only
+  (`timer.session`), until the timer is closed or "New session" is pressed. While the
+  timer is open the screen is kept on with the Screen Wake Lock API, where the browser
+  has it. Report — the list of timed algorithms, slowest first.
 
 ## Documentation
 Longer-form context lives in `.docs/`. This is an index, not a reading list. Do NOT open

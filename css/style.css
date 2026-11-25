@@ -4,6 +4,19 @@ html, body {
 body {
     padding-top: 62px;
 }
+/* viewport-fit=cover: the page is drawn under the status bar and the notch, keep the content out of them */
+@supports (padding-top: env(safe-area-inset-top)) {
+    body {
+        padding-top: calc(62px + env(safe-area-inset-top));
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+    #settings {
+        padding-top: calc(.5rem + env(safe-area-inset-top));
+        padding-left: calc(1rem + env(safe-area-inset-left));
+        padding-right: calc(1rem + env(safe-area-inset-right));
+    }
+}
 body.f-timer {
     overflow: hidden;
 }
@@ -41,6 +54,10 @@ body.f-timer {
     stroke-width: 2;
     stroke-linecap: round;
 }
+/* the "(3 solves)" part of a time */
+.f-count {
+    color: #8898a9;
+}
 .f-fav {
     color: #ffc107;
 }
@@ -73,6 +90,7 @@ body.f-timer {
         left: 0;
         right: 0;
         max-height: calc(100vh - 62px);
+        max-height: calc(100vh - 62px - env(safe-area-inset-top));
         overflow-y: auto;
         background: #343a40;
         border-top: 1px solid #454d55;
@@ -416,13 +434,34 @@ body.f-icons .f-text .formula:before{
 body.f-timer #timer {
     display: block;
 }
+@supports (padding-top: env(safe-area-inset-top)) {
+    #timer {
+        padding: calc(15px + env(safe-area-inset-top)) calc(15px + env(safe-area-inset-right)) calc(15px + env(safe-area-inset-bottom)) calc(15px + env(safe-area-inset-left));
+    }
+}
+/* one row: "New session", the title in the middle, the close button */
+#timer-header {
+    position: relative;
+    height: 40px;
+    margin-bottom: 10px;
+}
+#timer-title {
+    margin: 0;
+    line-height: 40px;
+}
 #timer-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    float: none;
+    height: 40px;
+    padding: 0 10px;
     color: #ffffff;
     font-size: 40px;
-    padding: 0 10px;
+    line-height: 36px;
 }
 #timer-info {
-    min-height: 120px;
+    min-height: 80px;
 }
 #timer-info img {
     width: 100px;
@@ -475,6 +514,82 @@ body.f-timer #timer {
 #timer-hint {
     color: #8898a9;
 }
+/* the solves of the simple timer */
+#timer-session {
+    display: none;
+    margin-top: 15px;
+}
+#timer.f-session #timer-session {
+    display: block;
+}
+#timer-session-avg {
+    font-size: 18px;
+}
+/* 3 solves on a row, as a table: the numbers and the times are right aligned in their columns */
+#timer-session-list {
+    width: 330px;
+    max-width: 100%;
+    max-height: 30vh;
+    margin: 10px auto;
+    padding: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    list-style: none;
+    text-align: left;
+    font-size: 0;
+    cursor: default;
+}
+#timer-session-list li {
+    display: inline-block;
+    width: 33.33%;
+    font-size: 16px;
+    line-height: 26px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+#timer-session-list .f-nr {
+    display: inline-block;
+    width: 30px;
+    text-align: right;
+    color: #8898a9;
+}
+#timer-session-list .f-ms {
+    display: inline-block;
+    width: 66px;
+    text-align: right;
+}
+/* in the header, away from where the timer is tapped */
+#timer-session-new, #timer-reset {
+    display: none;
+    position: absolute;
+    top: 4px;
+    left: 0;
+}
+#timer.f-timed #timer-reset {
+    display: block;
+}
+/* while the time runs it grays everything but the time and takes the taps, so a stop never hits a button */
+#timer-cover {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    background: rgba(33, 37, 41, 0.8);
+}
+#timer.f-running #timer-cover {
+    display: block;
+}
+#timer-time, #timer-hint {
+    position: relative;
+    z-index: 2;
+}
+#timer.f-session #timer-session-new {
+    display: block;
+}
 #timer-result {
     display: none;
     margin-top: 15px;
@@ -492,4 +607,39 @@ body.f-timer #timer {
 }
 body.f-icons #timer-info .formula:before {
     font-size: 20px;
+}
+
+/* SpeedCubing.confirm */
+#prompt {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.5);
+}
+#prompt-box {
+    min-width: 260px;
+    max-width: 80%;
+    padding: 20px;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #000000;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+}
+#prompt-box .f-message {
+    font-size: 18px;
+}
+#prompt-box .f-actions {
+    margin-top: 20px;
+    text-align: right;
+}
+#prompt-box .btn {
+    min-width: 80px;
+    margin-left: 10px;
+    padding: 8px 14px;
 }
