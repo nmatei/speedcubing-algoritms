@@ -439,7 +439,7 @@ body.f-timer #timer {
         padding: calc(15px + env(safe-area-inset-top)) calc(15px + env(safe-area-inset-right)) calc(15px + env(safe-area-inset-bottom)) calc(15px + env(safe-area-inset-left));
     }
 }
-/* one row: "New session", the title in the middle, the close button */
+/* one row: "Reset", the title in the middle, the close button */
 #timer-header {
     position: relative;
     height: 40px;

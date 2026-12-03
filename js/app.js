@@ -10,7 +10,8 @@ var SpeedCubing = {
         },
         favorites: [],
         known: [],
-        times: {} // {'OLL-22': [average in ms, number of solves]}
+        times: {}, // {'OLL-22': [average in ms, number of solves]}
+        session: [] // solves (ms) of the simple timer, kept until a reset
     },
     alg: {},
     timer: {
@@ -21,7 +22,6 @@ var SpeedCubing = {
         ms: 0,
         hold: null,
         tick: null,
-        session: [], // solves (ms) of the simple timer, kept until the timer is closed
         wakeLock: null
     },
     // 7 segment digits (LCD look): the polygon of each segment and the segments of each digit
@@ -323,7 +323,7 @@ var SpeedCubing = {
     },
 
     showSession: function() {
-        var session = SpeedCubing.timer.session,
+        var session = SpeedCubing.settings.session,
             count = session.length,
             sum = 0;
         session.forEach(function (ms) {
@@ -337,9 +337,9 @@ var SpeedCubing = {
         }).join('')).scrollTop(100000);
     },
 
-    newSession: function() {
+    resetSession: function() {
         var timer = SpeedCubing.timer;
-        timer.session = [];
+        SpeedCubing.save({session: []});
         timer.ms = 0;
         $('#timer-time').html(SpeedCubing.timeDigits(0));
         SpeedCubing.showSession();
@@ -380,12 +380,11 @@ var SpeedCubing = {
         }
     },
 
-    // without id it is a simple timer: random scramble, the solves are kept only until it is closed
+    // without id it is a simple timer: random scramble, the solves are kept until a reset
     openTimer: function(id) {
         var timer = SpeedCubing.timer;
         timer.id = id || null;
         timer.ms = 0;
-        timer.session = [];
         SpeedCubing.showSession();
         SpeedCubing.lockScreen();
         $('#timer').toggleClass('f-alg', !!id);
@@ -413,7 +412,8 @@ var SpeedCubing = {
             if (timer.id) {
                 $('#timer-avg').html('New average: ' + SpeedCubing.timeText(SpeedCubing.nextTime(timer.id, timer.ms)));
             } else {
-                timer.session.push(timer.ms);
+                SpeedCubing.settings.session.push(timer.ms);
+                SpeedCubing.save({session: SpeedCubing.settings.session});
                 SpeedCubing.showSession();
                 SpeedCubing.showTimerInfo();
             }
@@ -776,7 +776,7 @@ $('#timer-reset').click(function () {
 });
 $('#timer-session-new').click(function () {
     $(this).blur();
-    SpeedCubing.newSession();
+    SpeedCubing.confirm('Reset the times of the timer?', 'Reset', SpeedCubing.resetSession);
 });
 // the browser drops the wake lock when the page is hidden
 $(document).on('visibilitychange', function () {
