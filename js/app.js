@@ -11,7 +11,8 @@ var SpeedCubing = {
         favorites: [],
         known: [],
         times: {}, // {'OLL-22': [average in ms, number of solves]}
-        session: [] // solves (ms) of the simple timer, kept until a reset
+        cube: '3x3', // the cube of the simple timer, a key of SpeedCubing.cubes
+        sessions: {} // {'3x3': [solves in ms]} of the simple timer, kept until a reset
     },
     alg: {},
     timer: {
@@ -41,6 +42,17 @@ var SpeedCubing = {
         ready: 'Release to start',
         running: 'Tap or press any key to stop',
         stopped: 'Hold (screen or Space), then release to start'
+    },
+
+    // the cubes of the simple timer: the number of moves in a scramble and the moves on each of the 3 axes
+    cubes: {
+        '2x2': {length: 9, moves: [['U'], ['R'], ['F']]},
+        '3x3': {length: 20, moves: [['U', 'D'], ['L', 'R'], ['F', 'B']]},
+        '4x4': {length: 40, moves: [['U', 'D', 'Uw'], ['L', 'R', 'Rw'], ['F', 'B', 'Fw']]},
+        '5x5': {length: 60, long: true, moves: [['U', 'D', 'Uw', 'Dw'], ['L', 'R', 'Lw', 'Rw'], ['F', 'B', 'Fw', 'Bw']]},
+        '6x6': {length: 80, long: true, moves: [['U', 'D', 'Uw', 'Dw', '3Uw'], ['L', 'R', 'Lw', 'Rw', '3Rw'], ['F', 'B', 'Fw', 'Bw', '3Fw']]},
+        '7x7': {length: 100, long: true, moves: [['U', 'D', 'Uw', 'Dw', '3Uw', '3Dw'], ['L', 'R', 'Lw', 'Rw', '3Lw', '3Rw'], ['F', 'B', 'Fw', 'Bw', '3Fw', '3Bw']]},
+        'Megaminx': {long: true}
     },
 
     get: function(id) {
@@ -98,6 +110,19 @@ var SpeedCubing = {
                 favorites: filters
             });
         }
+        var session = SpeedCubing.settings.session;
+        if (session) {
+            delete SpeedCubing.settings.session;
+            SpeedCubing.settings.sessions['3x3'] = session;
+            SpeedCubing.save({});
+        }
+
+        if (!SpeedCubing.cubes[SpeedCubing.settings.cube]) {
+            SpeedCubing.settings.cube = '3x3';
+        }
+        $('#timer-cube').html($.map(SpeedCubing.cubes, function (cube, name) {
+            return '<option>' + name + '</option>';
+        }).join(''));
     },
 
     save: function(config) {
@@ -176,22 +201,40 @@ var SpeedCubing = {
         });
     },
 
-    randomScramble: function() {
-        var faces = ['U', 'D', 'L', 'R', 'F', 'B'],
+    // random moves, not a random state
+    randomScramble: function(name) {
+        var cube = SpeedCubing.cubes[name],
             turns = ['', '’', '2'],
             moves = [],
+            used = [],
             last = -1,
-            beforeLast = -1,
-            face;
-        while (moves.length < 20) {
-            face = Math.floor(Math.random() * 6);
-            // not the same face twice, and not 3 moves in a row on the same axis
-            if (face === last || (face === beforeLast && Math.floor(face / 2) === Math.floor(last / 2))) {
+            axis,
+            move,
+            i;
+        if (name === 'Megaminx') {
+            // Pochmann notation: 7 rows of R and D turns, each ended with a U turn
+            while (moves.length < 7) {
+                move = [];
+                for (i = 0; i < 10; i++) {
+                    move.push((i % 2 ? 'D' : 'R') + (Math.random() < 0.5 ? '++' : '--'));
+                }
+                move.push(Math.random() < 0.5 ? 'U' : 'U’');
+                moves.push(move.join(' '));
+            }
+            return moves.join('<br>');
+        }
+        while (moves.length < cube.length) {
+            axis = Math.floor(Math.random() * 3);
+            move = cube.moves[axis][Math.floor(Math.random() * cube.moves[axis].length)];
+            // not the same move twice while the moves stay on the same axis
+            if (axis !== last) {
+                used = [];
+            } else if (used.indexOf(move) !== -1) {
                 continue;
             }
-            moves.push(faces[face] + turns[Math.floor(Math.random() * 3)]);
-            beforeLast = last;
-            last = face;
+            used.push(move);
+            last = axis;
+            moves.push(move + turns[Math.floor(Math.random() * 3)]);
         }
         return moves.join(' ');
     },
@@ -204,9 +247,12 @@ var SpeedCubing = {
         ].join('') : 'No time yet');
     },
 
+    // all the algorithms, whatever the filters: the timed ones, then what is left to learn or to time
     showReport: function() {
         var times = SpeedCubing.settings.times,
             timed = [],
+            learn = [],
+            untimed = [],
             summary = [],
             max,
             html;
@@ -214,6 +260,7 @@ var SpeedCubing = {
         ['F2L', 'OLL', 'PLL'].forEach(function (key) {
             var algorithms = SpeedCubing.alg[key] || [],
                 count = 0,
+                known = 0,
                 sum = 0;
             algorithms.forEach(function (alg) {
                 if (times[alg.name]) {
@@ -221,11 +268,20 @@ var SpeedCubing = {
                     sum += times[alg.name][0];
                     timed.push(alg);
                 }
+                if (!SpeedCubing.isKnown(alg.name)) {
+                    learn.push(alg);
+                } else {
+                    known++;
+                    if (!times[alg.name]) {
+                        untimed.push(alg);
+                    }
+                }
             });
             summary.push([
                 '<span class="badge badge-secondary">',
                     key, ': ', count, ' / ', algorithms.length, ' timed',
                     count ? ', avg ' + SpeedCubing.formatTime(sum / count) : '',
+                    ', ', known, ' known',
                 '</span>'
             ].join(''));
         });
@@ -251,7 +307,7 @@ var SpeedCubing = {
                         return [
                             '<tr data-alg-id="', alg.name, '">',
                                 '<td><img src="', alg.s, '"></td>',
-                                '<td>', alg.name, '</td>',
+                                '<td>', alg.name, SpeedCubing.isKnown(alg.name) ? '' : '<div class="f-learn">to learn</div>', '</td>',
                                 '<td><strong>', SpeedCubing.formatTime(time[0]), '</strong></td>',
                                 '<td>', time[1], '</td>',
                                 '<td class="f-bar-cell"><div class="f-bar" style="width: ', Math.round(time[0] * 100 / max), '%"></div></td>',
@@ -263,7 +319,32 @@ var SpeedCubing = {
             ].join('');
         }
 
+        html += SpeedCubing.reportList('To learn', 'f-list-learn', learn, true) +
+            SpeedCubing.reportList('Known, no time yet', 'f-list-untimed', untimed, false);
+
         $('#reportModal .modal-body').html('<div class="f-summary">' + summary.join(' ') + '</div>' + html);
+    },
+
+    // a grid of small images in the report; nothing when the list is empty
+    reportList: function(title, cls, algorithms, showTime) {
+        var times = SpeedCubing.settings.times;
+        if (algorithms.length === 0) {
+            return '';
+        }
+        return [
+            '<h6 class="f-list-title">', title, ' (', algorithms.length, ')</h6>',
+            '<ul class="f-list ', cls, '">',
+            algorithms.map(function (alg) {
+                return [
+                    '<li data-alg-id="', alg.name, '">',
+                        '<img src="', alg.s, '">',
+                        '<div class="f-name">', alg.name, '</div>',
+                        showTime ? '<div class="f-time">' + (times[alg.name] ? SpeedCubing.formatTime(times[alg.name][0]) : '∞') + '</div>' : '',
+                    '</li>'
+                ].join('');
+            }).join(''),
+            '</ul>'
+        ].join('');
     },
 
     // a popup instead of the browser confirm; onOk is called only when the user agrees
@@ -302,6 +383,7 @@ var SpeedCubing = {
 
     showTimerInfo: function() {
         var id = SpeedCubing.timer.id,
+            cube = SpeedCubing.settings.cube,
             algorithm,
             time,
             html;
@@ -315,15 +397,20 @@ var SpeedCubing = {
                 '<div class="alg-time">', time ? 'Avg ' + SpeedCubing.timeText(time) : 'No time yet', '</div>'
             ].join('');
         } else {
-            html = '<div class="scramble">' + SpeedCubing.randomScramble() + '</div>';
+            html = '<div class="scramble' + (SpeedCubing.cubes[cube].long ? ' f-long' : '') + '">' + SpeedCubing.randomScramble(cube) + '</div>';
         }
         $('#timer-title').text(id ? 'Timer ' + id : 'Timer');
         $('#timer').toggleClass('f-timed', !!(id && time));
         $('#timer-info').html(html);
     },
 
+    // the solves of the cube selected in the simple timer
+    getSession: function() {
+        return SpeedCubing.settings.sessions[SpeedCubing.settings.cube] || [];
+    },
+
     showSession: function() {
-        var session = SpeedCubing.settings.session,
+        var session = SpeedCubing.getSession(),
             count = session.length,
             sum = 0;
         session.forEach(function (ms) {
@@ -338,8 +425,10 @@ var SpeedCubing = {
     },
 
     resetSession: function() {
-        var timer = SpeedCubing.timer;
-        SpeedCubing.save({session: []});
+        var timer = SpeedCubing.timer,
+            sessions = SpeedCubing.settings.sessions;
+        delete sessions[SpeedCubing.settings.cube];
+        SpeedCubing.save({sessions: sessions});
         timer.ms = 0;
         $('#timer-time').html(SpeedCubing.timeDigits(0));
         SpeedCubing.showSession();
@@ -385,6 +474,7 @@ var SpeedCubing = {
         var timer = SpeedCubing.timer;
         timer.id = id || null;
         timer.ms = 0;
+        $('#timer-cube').val(SpeedCubing.settings.cube);
         SpeedCubing.showSession();
         SpeedCubing.lockScreen();
         $('#timer').toggleClass('f-alg', !!id);
@@ -392,15 +482,92 @@ var SpeedCubing = {
         SpeedCubing.showTimerInfo();
         SpeedCubing.setTimerState('idle');
         $('body').addClass('f-timer');
+        SpeedCubing.setRoute(id ? 'timer/' + id : 'timer');
     },
 
-    closeTimer: function() {
+    hideTimer: function() {
         var timer = SpeedCubing.timer;
         clearTimeout(timer.hold);
         clearInterval(timer.tick);
         $('body').removeClass('f-timer');
         SpeedCubing.unlockScreen();
         SpeedCubing.showAlgo();
+    },
+
+    closeTimer: function() {
+        SpeedCubing.hideTimer();
+        SpeedCubing.setRoute('');
+    },
+
+    // fills #algModal
+    showAlg: function(id) {
+        var modal = $('#algModal'),
+            algorithm = SpeedCubing.get(id),
+            scramble = SpeedCubing.getScramble(algorithm);
+
+        modal.data('alg-id', id);
+        modal.find('.modal-title').html('<strong>' + id + '</strong>; ');
+            // 'Scramble: <span class="scramble">' + scramble + '</span>');
+        modal.find('.modal-body').html(
+            '<img src="' + algorithm.s + '">' +
+            algorithm.f +
+            '<div class="scramble">' + scramble + '</div>' +
+            '<div class="alg-time"></div>'
+        );
+        SpeedCubing.showAlgTime(id);
+        $('#is-known').prop('checked', SpeedCubing.isKnown(id));
+        $('#use-in-filter').prop('checked', SpeedCubing.settings.favorites.indexOf(id) !== -1);
+    },
+
+    // the route is the hash of the URL: '<id>' an open algorithm, 'timer' or 'timer/<id>' the timer
+    getRoute: function() {
+        return decodeURIComponent(location.hash.replace(/^#/, ''));
+    },
+
+    setRoute: function(route) {
+        if (route === SpeedCubing.getRoute()) {
+            return;
+        }
+        if (route) {
+            location.hash = route;
+        } else if (history.pushState) {
+            // no '#' left in the URL
+            history.pushState(null, '', location.pathname + location.search);
+        } else {
+            location.hash = '';
+        }
+    },
+
+    // brings the page to the route, after a load or a change of the hash (Back)
+    route: function() {
+        var route = SpeedCubing.getRoute(),
+            parts = route.split('/'),
+            open = $('body').hasClass('f-timer'),
+            modal = $('#algModal'),
+            id;
+        if (!SpeedCubing.algKeys) {
+            return;
+        }
+        if (parts[0] === 'timer') {
+            id = SpeedCubing.get(parts[1]) ? parts[1] : null;
+            modal.modal('hide');
+            if (!open || SpeedCubing.timer.id !== id) {
+                SpeedCubing.openTimer(id);
+            }
+        } else if (SpeedCubing.get(route)) {
+            if (open) {
+                SpeedCubing.hideTimer();
+            }
+            if (!modal.hasClass('show') || modal.data('alg-id') !== route) {
+                SpeedCubing.showAlg(route);
+                modal.modal('show');
+            }
+        } else {
+            if (open) {
+                SpeedCubing.hideTimer();
+            }
+            modal.modal('hide');
+        }
     },
 
     timerPress: function() {
@@ -412,8 +579,8 @@ var SpeedCubing = {
             if (timer.id) {
                 $('#timer-avg').html('New average: ' + SpeedCubing.timeText(SpeedCubing.nextTime(timer.id, timer.ms)));
             } else {
-                SpeedCubing.settings.session.push(timer.ms);
-                SpeedCubing.save({session: SpeedCubing.settings.session});
+                SpeedCubing.settings.sessions[SpeedCubing.settings.cube] = SpeedCubing.getSession().concat(timer.ms);
+                SpeedCubing.save({sessions: SpeedCubing.settings.sessions});
                 SpeedCubing.showSession();
                 SpeedCubing.showTimerInfo();
             }
@@ -566,6 +733,7 @@ var SpeedCubing = {
                 SpeedCubing.alg = algorithms;
                 SpeedCubing.algKeys = algKeys;
                 SpeedCubing.showAlgo();
+                SpeedCubing.route();
             }
         });
     }
@@ -575,29 +743,23 @@ SpeedCubing.init();
 SpeedCubing.load();
 
 $('#algModal').on('show.bs.modal', function (event) {
-    var button = $(event.relatedTarget),
-        id = button.data('alg-id'),
-        modal = $(this);
-
-    var algorithm = SpeedCubing.get(id),
-        scramble = SpeedCubing.getScramble(algorithm);
-
-    modal.data('alg-id', id);
-    modal.find('.modal-title').html('<strong>' + id + '</strong>; ');
-        // 'Scramble: <span class="scramble">' + scramble + '</span>');
-    modal.find('.modal-body').html(
-        '<img src="' + algorithm.s + '">' +
-        algorithm.f +
-        '<div class="scramble">' + scramble + '</div>' +
-        '<div class="alg-time"></div>'
-    );
-    SpeedCubing.showAlgTime(id);
-    $('#is-known').prop('checked', SpeedCubing.isKnown(id));
-
-    var isInFilter = SpeedCubing.settings.favorites.some(function (key) {
-        return key === id
-    });
-    $('#use-in-filter').prop('checked', isInFilter);
+    // opened from a tile; SpeedCubing.route fills it before the show
+    var id = $(event.relatedTarget).data('alg-id');
+    if (id) {
+        SpeedCubing.showAlg(id);
+    }
+});
+$('#algModal').on('shown.bs.modal', function () {
+    SpeedCubing.setRoute($(this).data('alg-id'));
+});
+$('#algModal').on('hidden.bs.modal', function () {
+    // not when the timer was opened from it
+    if (SpeedCubing.getRoute() === $(this).data('alg-id')) {
+        SpeedCubing.setRoute('');
+    }
+});
+$(window).on('hashchange', function () {
+    SpeedCubing.route();
 });
 
 $('#option-icons').change(function () {
@@ -694,9 +856,17 @@ $('#open-timer').click(function () {
 $('#reportModal').on('show.bs.modal', function () {
     SpeedCubing.showReport();
 });
-$('#reportModal').on('click', 'tr[data-alg-id]', function () {
+$('#reportModal').on('click', 'tr[data-alg-id], .f-list-untimed li', function () {
     $('#reportModal').modal('hide');
     SpeedCubing.openTimer($(this).data('alg-id'));
+});
+// two modals at once break the scroll of the page, so the algorithm opens after the report is hidden
+$('#reportModal').on('click', '.f-list-learn li', function () {
+    var id = $(this).data('alg-id');
+    $('#reportModal').one('hidden.bs.modal', function () {
+        SpeedCubing.showAlg(id);
+        $('#algModal').modal('show');
+    }).modal('hide');
 });
 $('#report-train').click(function () {
     $('#reportModal tr[data-alg-id]').first().click();
@@ -776,7 +946,16 @@ $('#timer-reset').click(function () {
 });
 $('#timer-session-new').click(function () {
     $(this).blur();
-    SpeedCubing.confirm('Reset the times of the timer?', 'Reset', SpeedCubing.resetSession);
+    SpeedCubing.confirm('Reset the times of the <strong>' + SpeedCubing.settings.cube + '</strong> timer?', 'Reset', SpeedCubing.resetSession);
+});
+$('#timer-cube').change(function () {
+    // blur: Space must start the timer, not open the list again
+    SpeedCubing.save({cube: $(this).blur().val()});
+    SpeedCubing.timer.ms = 0;
+    $('#timer-time').html(SpeedCubing.timeDigits(0));
+    SpeedCubing.showSession();
+    SpeedCubing.showTimerInfo();
+    SpeedCubing.setTimerState('idle');
 });
 // the browser drops the wake lock when the page is hidden
 $(document).on('visibilitychange', function () {

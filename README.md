@@ -13,10 +13,14 @@ Preview [Speed-Cubing App](https://nmatei.github.io/speedcubing-algoritms/)
 - [ ] Show algorithms for beginers
 - [x] Mark algorithm as Known, show only Known or To learn
 - [x] Timer inside each algorithm, the result can be added to its average
-- [x] Simple timer with a random scramble
+- [x] Simple timer with a random scramble, for 2x2 to 7x7 and Megaminx, with the times kept for each cube
+- [x] The open algorithm or timer stays after a refresh (`#OLL-22`, `#timer`, `#timer/OLL-22`)
 - [x] Sort by algorithm average (to practice the slowest)
-- [x] Report with the slowest algorithms
+- [x] Report with the slowest algorithms, the ones to learn and the ones without a time
 - [ ] Add 4x4 algorithms
+- [ ] Add 5x5 algorithms
+- [ ] rubik face nmatei.github.io (nmatei.github.io/js/rubik.js)
+
 
 ## Development
 

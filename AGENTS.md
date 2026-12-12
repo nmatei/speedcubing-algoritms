@@ -119,11 +119,20 @@ API). Every push to `master` publishes the whole repo root.
 - Time — `settings.times[<name>]` is `[average in ms, number of solves]`. Single results
   are not kept. `settings.sort` is `default` or `slow` (slowest first).
 - Timer — the `#timer` overlay. Opened on an algorithm, the result goes into its time
-  only when the user presses "Add to average". Opened from the navbar, it shows a random
-  scramble and keeps a session: the list of solves (`settings.session`, in ms) and their
-  average, saved until the user presses "Reset" and confirms. While the
+  only when the user presses "Add to average". Opened from the navbar, it is the simple
+  timer: the user picks a cube in the header (`settings.cube`, a key of
+  `SpeedCubing.cubes`: `2x2` to `7x7`, `Megaminx`), gets a random scramble for it (random
+  moves, not a random state) and a session for each cube: the list of solves
+  (`settings.sessions[<cube>]`, in ms) and their average, saved until the user presses
+  "Reset" and confirms. While the
   timer is open the screen is kept on with the Screen Wake Lock API, where the browser
-  has it. Report — the list of timed algorithms, slowest first.
+  has it.
+- Report — all the algorithms, whatever the navbar filters: the timed ones, slowest
+  first, then "To learn" (not known) and "Known, no time yet".
+- Route — the hash of the URL, so a refresh or Back keeps the view: `#OLL-22` the open
+  algorithm (`#algModal`), `#timer` the simple timer, `#timer/OLL-22` the timer of an
+  algorithm. `SpeedCubing.route` brings the page to the hash; whatever opens or closes a
+  view calls `SpeedCubing.setRoute`.
 
 ## Documentation
 Longer-form context lives in `.docs/`. This is an index, not a reading list. Do NOT open

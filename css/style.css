@@ -253,6 +253,17 @@ h3 {
     text-align: center;
     font-weight: bold;
 }
+/* a phone on its side or a tablet: the font grows with the width, so does the modal */
+@media (min-width: 576px) and (max-width: 1199.98px) {
+    #algModal .modal-dialog {
+        max-width: 94vw;
+    }
+}
+@media (min-width: 576px) and (max-width: 991.98px) {
+    #reportModal .modal-dialog {
+        max-width: 94vw;
+    }
+}
 #algModal .modal-title .icon {
     width: 48px;
     margin: -10px 5px -10px -5px;
@@ -403,6 +414,37 @@ body.f-icons .f-text .formula:before{
     width: 36px;
     background: #ffffff;
 }
+#reportModal .f-learn {
+    font-size: 11px;
+    line-height: 1;
+    color: #dc3545;
+}
+#reportModal .f-list-title {
+    margin: 15px 0 5px;
+}
+#reportModal .f-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0;
+}
+#reportModal .f-list li {
+    display: inline-block;
+    width: 56px;
+    margin-bottom: 6px;
+    vertical-align: top;
+    text-align: center;
+    font-size: 11px;
+    line-height: 14px;
+    cursor: pointer;
+}
+#reportModal .f-list img {
+    width: 48px;
+    background: #ffffff;
+}
+#reportModal .f-list .f-time {
+    color: #6c757d;
+}
 #reportModal .f-bar-cell {
     width: 40%;
 }
@@ -439,15 +481,35 @@ body.f-timer #timer {
         padding: calc(15px + env(safe-area-inset-top)) calc(15px + env(safe-area-inset-right)) calc(15px + env(safe-area-inset-bottom)) calc(15px + env(safe-area-inset-left));
     }
 }
-/* one row: "Reset", the title in the middle, the close button */
+/* one row: "Reset", the title or the cube in the middle, the close button */
 #timer-header {
     position: relative;
     height: 40px;
     margin-bottom: 10px;
 }
 #timer-title {
+    display: none;
     margin: 0;
     line-height: 40px;
+}
+#timer.f-alg #timer-title {
+    display: block;
+}
+/* the cube of the simple timer */
+#timer-cube {
+    width: 130px;
+    height: 32px;
+    margin-top: 4px;
+    padding: 0 8px;
+    border: 1px solid #f8f9fa;
+    border-radius: 0.2rem;
+    background: #212529;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+}
+#timer.f-alg #timer-cube {
+    display: none;
 }
 #timer-close {
     position: absolute;
@@ -486,6 +548,9 @@ body.f-timer #timer {
     white-space: nowrap;
     -webkit-transform: skewX(-8deg);
     transform: skewX(-8deg);
+}
+#timer-info .scramble.f-long {
+    font-size: 14px;
 }
 #timer-time svg {
     height: 1em;
@@ -607,6 +672,39 @@ body.f-timer #timer {
 }
 body.f-icons #timer-info .formula:before {
     font-size: 20px;
+}
+/* a phone on its side: smaller time, so the average and the solves fit under it */
+@media (orientation: landscape) and (max-height: 500px) {
+    #timer-header {
+        margin-bottom: 0;
+    }
+    #timer-info {
+        min-height: 0;
+    }
+    #timer-info img {
+        display: none;
+    }
+    #timer-info .scramble {
+        margin-top: 0;
+    }
+    #timer-time {
+        margin: 5px 0;
+        font-size: 30vh;
+    }
+    #timer-session, #timer-result {
+        margin-top: 5px;
+    }
+    #timer-avg {
+        display: inline-block;
+        margin: 0 10px 0 0;
+    }
+    #timer-session-list {
+        width: 550px;
+        margin: 5px auto;
+    }
+    #timer-session-list li {
+        width: 20%;
+    }
 }
 
 /* SpeedCubing.confirm */
