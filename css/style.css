@@ -21,28 +21,313 @@ body.f-timer {
     overflow: hidden;
 }
 
-#settings .f-group {
-    display: inline-block;
-    margin-right: 14px;
+/* the pages: SpeedCubing.showPage puts f-page-<page> on the body */
+#algorithms, #filter, #face-page, #report-page, #login-page, #page-title {
+    display: none;
 }
-#settings .f-label {
-    margin-right: 4px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #8898a9;
+body.f-page-algorithms #algorithms, body.f-page-algorithms #filter,
+body.f-page-face #face-page, body.f-page-report #report-page, body.f-page-login #login-page {
+    display: block;
 }
-/* off = dark, on = blue, the same for every group */
-#settings .btn-group-toggle .btn {
-    background: #495057;
-    border-color: #5d666e;
-    color: #ced4da;
-    box-shadow: none;
-}
-#settings .btn-group-toggle .btn.active {
-    background: #007bff;
-    border-color: #007bff;
+body:not(.f-page-algorithms) #page-title {
+    display: block;
+    flex: 1 1 auto;
+    margin: 0;
     color: #ffffff;
+    line-height: 42px;
+}
+
+/* one row: the logo, the filter bar, the tools */
+#settings {
+    flex-wrap: nowrap;
+}
+#filter {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 620px;
+}
+/* looks like a search box: the chips of what is selected, the count, the button */
+#filter-bar {
+    display: flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 5px 0 6px;
+    border: 1px solid #5d666e;
+    border-radius: 21px;
+    background: #23272b;
+    cursor: pointer;
+}
+#filter-bar:hover, body.f-filters #filter-bar {
+    border-color: #29a7e1;
+}
+#filter-chips {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-size: 0;
+    scrollbar-width: none;
+}
+#filter-chips::-webkit-scrollbar {
+    display: none;
+}
+.f-chip {
+    display: inline-block;
+    height: 28px;
+    margin-right: 4px;
+    padding: 0 0 0 12px;
+    border-radius: 14px;
+    background: #29a7e1;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 28px;
+    vertical-align: top;
+}
+.f-chip.f-all, .f-chip.f-none {
+    padding-right: 12px;
+}
+.f-chip.f-none {
+    background: #6c757d;
+}
+.f-chip-x {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 26px;
+    vertical-align: top;
+    opacity: 0.8;
+}
+.f-chip-x:hover {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.2);
+}
+#filter-count {
+    flex: 1 0 auto;
+    padding: 0 8px;
+    color: #8898a9;
+    font-size: 14px;
+    white-space: nowrap;
+}
+#filters-toggle {
+    flex: none;
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 15px;
+    background: #3d454d;
+    color: #9fd8f3;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* the panel under the bar; a bottom sheet on phones */
+#filters {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 400px;
+    max-height: calc(100vh - 80px);
+    border-radius: 14px;
+    background: #ffffff;
+    color: #343a40;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    visibility: hidden;
+    opacity: 0;
+    -webkit-transform: translateY(-6px);
+    transform: translateY(-6px);
+    transition: opacity 0.15s, transform 0.2s, visibility 0s 0.2s;
+}
+body.f-filters #filters {
+    visibility: visible;
+    opacity: 1;
+    -webkit-transform: none;
+    transform: none;
+    transition: opacity 0.15s, transform 0.2s;
+}
+#filters .f-handle, #filters .f-head {
+    display: none;
+}
+#filters .f-body {
+    flex: 1 1 auto;
+    padding: 6px 20px 10px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+#filters .f-section {
+    margin-top: 12px;
+}
+#filters .f-title {
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+#filters .f-title small {
+    margin-left: 6px;
+    color: #6c757d;
+}
+#filters .f-title .btn {
+    float: right;
+    padding: 0;
+    font-weight: 600;
+}
+#filters .f-option {
+    margin: 0 6px 6px 0;
+}
+.f-option input:checked + span {
+    background: #29a7e1;
+    border-color: #29a7e1;
+    color: #ffffff;
+}
+#filters .f-foot {
+    display: flex;
+    flex: none;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border-top: 1px solid #e9ecef;
+}
+#filters .f-foot .btn-link {
+    padding-left: 0;
+    color: #343a40;
+    font-weight: 600;
+}
+#filters .f-foot .btn-primary {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border-color: #29a7e1;
+    background: #29a7e1;
+    font-weight: 600;
+}
+#filters-cover {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.55);
+}
+.navbar-tools {
+    flex: none;
+    margin-left: 12px;
+    white-space: nowrap;
+}
+.navbar-tools .btn {
+    margin-left: 4px;
+}
+
+/* the main buttons at the bottom, on phones only; under #settings, so the sheet and its cover are over it */
+#tabs {
+    display: none;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1029;
+    border-top: 1px solid #454d55;
+    background: #343a40;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+#tabs button {
+    position: relative;
+    flex: 1 1 0;
+    height: 56px;
+    padding: 6px 0 4px;
+    border: 0;
+    background: none;
+    color: #ced4da;
+    font-size: 11px;
+    line-height: 14px;
+}
+#tabs button:active, #tabs button.active {
+    color: #29a7e1;
+}
+#tabs button.active {
+    font-weight: bold;
+}
+#tabs .f-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    margin: 0 auto 4px;
+}
+
+@media (max-width: 767.98px) {
+    #tabs {
+        display: flex;
+    }
+    .navbar-tools, #filters-toggle .f-label {
+        display: none;
+    }
+    #filters-toggle {
+        padding: 0 9px;
+    }
+    #filter {
+        position: static;
+    }
+    body.f-filters {
+        overflow: hidden;
+    }
+    body.f-filters #filters-cover {
+        display: block;
+    }
+    #filters {
+        position: fixed;
+        top: auto;
+        right: 0;
+        bottom: 0;
+        min-width: 0;
+        max-height: 85vh;
+        border-radius: 18px 18px 0 0;
+        opacity: 1;
+        -webkit-transform: translateY(100%);
+        transform: translateY(100%);
+        transition: transform 0.25s, visibility 0s 0.25s;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    body.f-filters #filters {
+        transition: transform 0.25s;
+    }
+    #filters .f-handle {
+        display: block;
+        flex: none;
+        width: 44px;
+        height: 5px;
+        margin: 8px auto 0;
+        border-radius: 3px;
+        background: #ced4da;
+    }
+    #filters .f-head {
+        display: flex;
+        flex: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 20px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    #filters .f-head h5 {
+        margin: 0;
+    }
+    #filters .f-head .close {
+        padding: 6px 10px;
+        margin-right: -10px;
+        font-size: 32px;
+    }
+    #filters .f-option span {
+        padding: 9px 16px;
+    }
 }
 .f-icon {
     width: 18px;
@@ -65,61 +350,15 @@ body.f-timer {
     color: #28a745;
     font-weight: bold;
 }
-@media (min-width: 1200px) {
-    #settings .navbar-form, .navbar-tools {
-        white-space: nowrap;
-    }
-}
-@media (min-width: 1200px) and (max-width: 1439.98px) {
-    /* no room for the group labels next to the groups */
-    #settings .f-label {
-        display: none;
-    }
-}
-#settings .btn.active .f-ok {
-    color: #ffffff;
-}
-.navbar-tools .btn {
-    margin-left: 4px;
-}
-@media (max-width: 1199.98px) {
-    /* the menu opens over the algorithms, it does not push them down */
-    #settings .navbar-collapse {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        max-height: calc(100vh - 62px);
-        max-height: calc(100vh - 62px - env(safe-area-inset-top));
-        overflow-y: auto;
-        background: #343a40;
-        border-top: 1px solid #454d55;
-        box-shadow: 0 8px 12px rgba(0, 0, 0, 0.5);
-    }
-    #settings .navbar-form {
-        padding: 6px 16px;
-    }
-    #settings .f-group {
-        display: block;
-        margin: 0 0 10px 0;
-    }
-    #settings .f-label {
-        display: block;
-        margin: 0 0 3px 2px;
-    }
-    #settings .navbar-form .btn-group {
-        display: flex;
-    }
-    #settings .navbar-form .btn {
-        flex: 1 1 0;
-        padding-left: 4px;
-        padding-right: 4px;
-    }
-}
 #algorithms {
     padding: 5px;
     /*display: inline-block;*/
     list-style: none;
+}
+#algorithms:after {
+    content: '';
+    display: block;
+    clear: both;
 }
 h3 {
     font-size: 1.2em;
@@ -259,11 +498,6 @@ h3 {
         max-width: 94vw;
     }
 }
-@media (min-width: 576px) and (max-width: 991.98px) {
-    #reportModal .modal-dialog {
-        max-width: 94vw;
-    }
-}
 #algModal .modal-title .icon {
     width: 48px;
     margin: -10px 5px -10px -5px;
@@ -395,40 +629,119 @@ body.f-icons .f-text .formula:before{
     text-align: right;
 }
 
-#reportModal .f-summary {
+/* a white card on the dark page */
+#report-page {
+    padding: 10px;
+}
+#report-card {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px;
+    border-radius: 8px;
+    background: #ffffff;
+}
+#report-foot {
+    margin-top: 10px;
+    text-align: right;
+}
+#report-page .f-summary {
     margin-bottom: 10px;
 }
-#reportModal .badge {
-    font-size: 13px;
-    font-weight: normal;
-    margin-bottom: 4px;
+/* a row for each set: the name, the known and timed bars, the average */
+#report-page .f-progress {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
 }
-#reportModal td {
+#report-page .f-set {
+    flex: none;
+    width: 44px;
+    font-weight: bold;
+}
+#report-page .f-bars {
+    flex: 1 1 auto;
+}
+#report-page .f-bar-row {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    line-height: 16px;
+    color: #6c757d;
+}
+#report-page .f-bar-row span {
+    flex: none;
+    width: 100px;
+    padding-left: 8px;
+    white-space: nowrap;
+}
+#report-page .f-track {
+    flex: 1 1 auto;
+    height: 8px;
+    border-radius: 4px;
+    background: #e9ecef;
+    overflow: hidden;
+}
+#report-page .f-fill {
+    height: 100%;
+    border-radius: 4px;
+}
+#report-page .f-fill.f-known {
+    background: #28a745;
+}
+#report-page .f-fill.f-timed {
+    background: #29a7e1;
+}
+#report-page .f-avg {
+    flex: none;
+    width: 74px;
+    text-align: right;
+    font-size: 13px;
+    white-space: nowrap;
+}
+#report-page .f-hints {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-left: 4px solid #29a7e1;
+    border-radius: 4px;
+    background: #eef8fd;
+}
+#report-page .f-hints span {
+    display: block;
+}
+#report-page .f-hints span[data-alg-id] {
+    cursor: pointer;
+}
+#report-page .f-hints span[data-alg-id]:after {
+    content: ' ›';
+    color: #29a7e1;
+    font-weight: bold;
+}
+#report-page td {
     vertical-align: middle;
     white-space: nowrap;
 }
-#reportModal tr[data-alg-id] {
+#report-page tr[data-alg-id] {
     cursor: pointer;
 }
-#reportModal td img {
+#report-page td img {
     width: 36px;
     background: #ffffff;
 }
-#reportModal .f-learn {
+#report-page .f-learn {
     font-size: 11px;
     line-height: 1;
     color: #dc3545;
 }
-#reportModal .f-list-title {
+#report-page .f-list-title {
     margin: 15px 0 5px;
 }
-#reportModal .f-list {
+#report-page .f-list {
     margin: 0;
     padding: 0;
     list-style: none;
     font-size: 0;
 }
-#reportModal .f-list li {
+#report-page .f-list li {
     display: inline-block;
     width: 56px;
     margin-bottom: 6px;
@@ -438,17 +751,17 @@ body.f-icons .f-text .formula:before{
     line-height: 14px;
     cursor: pointer;
 }
-#reportModal .f-list img {
+#report-page .f-list img {
     width: 48px;
     background: #ffffff;
 }
-#reportModal .f-list .f-time {
+#report-page .f-list .f-time {
     color: #6c757d;
 }
-#reportModal .f-bar-cell {
+#report-page .f-bar-cell {
     width: 40%;
 }
-#reportModal .f-bar {
+#report-page .f-bar {
     height: 10px;
     min-width: 2px;
     border-radius: 5px;
@@ -740,4 +1053,133 @@ body.f-icons #timer-info .formula:before {
     min-width: 80px;
     margin-left: 10px;
     padding: 8px 14px;
+}
+
+/* the Face page: one face with random colors */
+#face-page {
+    padding: 10px 15px;
+    color: #ffffff;
+    text-align: center;
+}
+#face-header {
+    position: relative;
+    height: 40px;
+    margin-bottom: 10px;
+}
+#face-size {
+    width: 90px;
+    height: 32px;
+    margin: 4px 6px 0 0;
+    padding: 0 8px;
+    border: 1px solid #f8f9fa;
+    border-radius: 0.2rem;
+    background: #212529;
+    color: #ffffff;
+    font-size: 16px;
+    vertical-align: top;
+    cursor: pointer;
+}
+#face-scramble {
+    height: 32px;
+    margin-top: 4px;
+    padding: 0 14px;
+    font-size: 16px;
+    vertical-align: top;
+}
+#face-hint {
+    margin-bottom: 15px;
+    color: #8898a9;
+}
+/* a square that fits the width and the height of the screen */
+#face-grid {
+    display: grid;
+    grid-gap: 2px;
+    width: 90vw;
+    max-width: 58vh;
+    margin: 0 auto;
+    padding: 2px;
+    border: 1px solid #898983;
+    border-radius: 6px;
+    background: #0d0d0d;
+}
+#face-grid.f-size-2 { grid-template-columns: repeat(2, 1fr); }
+#face-grid.f-size-3 { grid-template-columns: repeat(3, 1fr); }
+#face-grid.f-size-4 { grid-template-columns: repeat(4, 1fr); }
+#face-grid.f-size-5 { grid-template-columns: repeat(5, 1fr); }
+#face-grid.f-size-6 { grid-template-columns: repeat(6, 1fr); }
+#face-grid.f-size-7 { grid-template-columns: repeat(7, 1fr); }
+#face-grid.f-size-2, #face-grid.f-size-3 {
+    grid-gap: 5px;
+    padding: 5px;
+}
+#face-grid.f-size-4 {
+    grid-gap: 3px;
+    padding: 3px;
+}
+#face-grid .f-piece {
+    padding-top: 100%;
+    border: 1px solid rgba(13, 13, 13, 0.2);
+    border-radius: 6%;
+    transition: background 0.6s;
+    cursor: grab;
+}
+#face-grid .f-piece.f-drop {
+    border-color: #ffff00;
+    box-shadow: 0 0 6px #3cff2f;
+}
+/* the 3x3 has the round pieces of a real cube */
+#face-grid.f-size-3 .f-center {
+    border-radius: 30%;
+}
+#face-grid.f-size-3 .f-top-edge {
+    border-bottom-left-radius: 30%;
+    border-bottom-right-radius: 30%;
+}
+#face-grid.f-size-3 .f-left-edge {
+    border-top-right-radius: 30%;
+    border-bottom-right-radius: 30%;
+}
+#face-grid.f-size-3 .f-right-edge {
+    border-top-left-radius: 30%;
+    border-bottom-left-radius: 30%;
+}
+#face-grid.f-size-3 .f-bottom-edge {
+    border-top-left-radius: 30%;
+    border-top-right-radius: 30%;
+}
+
+/* between a phone and a laptop there is room for the icons of the tools only */
+@media (min-width: 768px) and (max-width: 1099.98px) {
+    .navbar-tools .btn span {
+        display: none;
+    }
+}
+@media (max-width: 767.98px) {
+    /* at the end of the file, to win over the padding of the pages. Room for #tabs under the last row; on the pages, because the body is as high as the screen */
+    #algorithms, #face-page {
+        padding-bottom: 62px;
+        padding-bottom: calc(62px + env(safe-area-inset-bottom));
+    }
+    #report-page {
+        padding: 6px 6px 68px;
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+    #report-card {
+        padding: 12px;
+    }
+    /* the logo near the left side, the filter bar near the logo */
+    #settings {
+        padding-left: 8px;
+        padding-left: calc(8px + env(safe-area-inset-left));
+        padding-right: 8px;
+        padding-right: calc(8px + env(safe-area-inset-right));
+    }
+    .navbar-brand {
+        margin-right: 6px;
+        padding: 7px 4px;
+    }
+    /* less height for the face, the navbar and #tabs take from it */
+    #face-grid {
+        max-width: 50vh;
+    }
 }

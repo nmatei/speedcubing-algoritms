@@ -12,9 +12,12 @@ var SpeedCubing = {
         known: [],
         times: {}, // {'OLL-22': [average in ms, number of solves]}
         cube: '3x3', // the cube of the simple timer, a key of SpeedCubing.cubes
-        sessions: {} // {'3x3': [solves in ms]} of the simple timer, kept until a reset
+        sessions: {}, // {'3x3': [solves in ms]} of the simple timer, kept until a reset
+        faceSize: 3 // the size of the Face view
     },
     alg: {},
+    page: 'algorithms', // algorithms | face | report | login
+    pages: {algorithms: 'Algorithms', face: 'Face', report: 'Report', login: 'Login'},
     timer: {
         id: null, // algorithm name, null for the simple timer
         state: 'idle', // idle | holding | ready | running | stopped
@@ -55,6 +58,8 @@ var SpeedCubing = {
         'Megaminx': {long: true}
     },
 
+    faceColors: ['#f1efe2', '#07f104', '#ffff00', '#ffa500', '#ff2c0a', '#0082df'],
+
     get: function(id) {
         return SpeedCubing.algKeys[id];
     },
@@ -85,21 +90,8 @@ var SpeedCubing = {
         //console.debug('app settings', SpeedCubing.settings);
 
         // current states
-        if(SpeedCubing.settings.icons) {
-            $('body').addClass('f-icons');
-            $("#option-icons").parent('.btn').button("toggle");
-        } else {
-            $("#option-text").parent('.btn').button("toggle");
-        }
-
-        $("#option-show-" + SpeedCubing.settings.listType).parent('.btn').button("toggle");
-        $("#option-sort-" + SpeedCubing.settings.sort).parent('.btn').button("toggle");
-
-        $.each(SpeedCubing.settings.show, function(key, visible) {
-            if (visible) {
-                $("#option-" + key).parent('.btn').button("toggle");
-            }
-        });
+        $('body').toggleClass('f-icons', SpeedCubing.settings.icons);
+        SpeedCubing.showOptions();
 
         // migrate old settings
         var filters = SpeedCubing.settings.filters;
@@ -123,6 +115,142 @@ var SpeedCubing = {
         $('#timer-cube').html($.map(SpeedCubing.cubes, function (cube, name) {
             return '<option>' + name + '</option>';
         }).join(''));
+
+        if (!(SpeedCubing.settings.faceSize >= 2 && SpeedCubing.settings.faceSize <= 7)) {
+            SpeedCubing.settings.faceSize = 3;
+        }
+        $('#face-size').html([2, 3, 4, 5, 6, 7].map(function (size) {
+            return '<option value="' + size + '">' + size + 'x' + size + '</option>';
+        }).join(''));
+    },
+
+    // the inputs of #filters, from the settings
+    showOptions: function() {
+        var settings = SpeedCubing.settings;
+        $('#option-icons').prop('checked', settings.icons);
+        $('#option-text').prop('checked', !settings.icons);
+        $('#filters input[name="option-show"]').prop('checked', false);
+        $('#option-show-' + settings.listType).prop('checked', true);
+        $('#option-sort-' + settings.sort).prop('checked', true);
+        $.each(settings.show, function(key, visible) {
+            $('#option-' + key).prop('checked', visible);
+        });
+    },
+
+    // a chip of #filter-bar; its x sets the input to checked
+    chip: function(text, option, checked) {
+        return [
+            '<span class="f-chip">', text,
+                '<button type="button" class="f-chip-x" data-option="', option, '" data-checked="', checked, '" aria-label="Remove">&times;</button>',
+            '</span>'
+        ].join('');
+    },
+
+    // the chips of what is selected and the number of algorithms shown
+    showFilters: function(count) {
+        var settings = SpeedCubing.settings,
+            labels = {favorites: '★ Favorites', known: '✓ Known', learn: '○ To learn'},
+            chips = [],
+            sets = [],
+            total = 0;
+        ['F2L', 'OLL', 'PLL'].forEach(function (key) {
+            total += (SpeedCubing.alg[key] || []).length;
+            if (settings.show[key]) {
+                sets.push(key);
+            }
+        });
+        if (sets.length === 3) {
+            chips.push('<span class="f-chip f-all">All</span>');
+        } else if (sets.length === 0) {
+            chips.push('<span class="f-chip f-none">No sets</span>');
+        } else {
+            sets.forEach(function (key) {
+                chips.push(SpeedCubing.chip(key, 'option-' + key, false));
+            });
+        }
+        if (labels[settings.listType]) {
+            chips.push(SpeedCubing.chip(labels[settings.listType], 'option-show-' + settings.listType, false));
+        }
+        if (settings.sort === 'slow') {
+            chips.push(SpeedCubing.chip('Slowest', 'option-sort-default', true));
+        }
+        $('#filter-chips').html(chips.join(''));
+        $('#filter-count').text(count + ' of ' + total);
+        $('#filters-show').text('Show ' + count + (count === 1 ? ' algorithm' : ' algorithms'));
+    },
+
+    // open: true or false; without it the panel is switched
+    toggleFilters: function(open) {
+        $('body').toggleClass('f-filters', open);
+    },
+
+    faceCls: function(size, i) {
+        if (size % 2 === 1 && (size * size - 1) / 2 === i) {
+            return 'f-center';
+        }
+        if (i === 0 || i === size - 1 || i === size * size - size || i === size * size - 1) {
+            return 'f-corner';
+        }
+        if (i < size - 1) {
+            return 'f-top-edge';
+        }
+        if (i % size === 0) {
+            return 'f-left-edge';
+        }
+        if (i % size === size - 1) {
+            return 'f-right-edge';
+        }
+        if (i > size * size - size) {
+            return 'f-bottom-edge';
+        }
+        return 'f-middle';
+    },
+
+    // random colors, not a state of a real cube; the same pieces are kept so the colors change with a transition
+    scrambleFace: function() {
+        var size = SpeedCubing.settings.faceSize,
+            colors = SpeedCubing.faceColors,
+            grid = $('#face-grid'),
+            pieces = grid.children(),
+            html = [],
+            i;
+        function color() {
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        if (pieces.length === size * size) {
+            pieces.each(function () {
+                this.style.background = color();
+            });
+            return;
+        }
+        for (i = 0; i < size * size; i++) {
+            html.push('<div draggable="true" class="f-piece ' + SpeedCubing.faceCls(size, i) + '" style="background: ' + color() + '"></div>');
+        }
+        grid.attr('class', 'f-size-' + size).html(html.join(''));
+    },
+
+    // the page under the navbar; the timer and #algModal open over it
+    // (the pages are #face-page, #report-page and #login-page: an element with the id of the route makes the browser scroll to it)
+    showPage: function(page) {
+        SpeedCubing.page = page;
+        $('body').removeClass('f-page-algorithms f-page-face f-page-report f-page-login').addClass('f-page-' + page);
+        $('#page-title').text(SpeedCubing.pages[page]);
+        $('[data-page]').removeClass('active').filter('[data-page="' + page + '"]').addClass('active');
+        SpeedCubing.toggleFilters(false);
+        if (page === 'face') {
+            $('#face-size').val(SpeedCubing.settings.faceSize);
+            // the same face when coming back from the timer or an algorithm
+            if (!$('#face-grid').children().length) {
+                SpeedCubing.scrambleFace();
+            }
+        } else if (page === 'report') {
+            SpeedCubing.showReport();
+        }
+    },
+
+    // the route of the page that is shown
+    pageRoute: function() {
+        return SpeedCubing.page === 'algorithms' ? '' : SpeedCubing.page;
     },
 
     save: function(config) {
@@ -254,6 +382,7 @@ var SpeedCubing = {
             learn = [],
             untimed = [],
             summary = [],
+            hints = [],
             max,
             html;
 
@@ -278,13 +407,30 @@ var SpeedCubing = {
                 }
             });
             summary.push([
-                '<span class="badge badge-secondary">',
-                    key, ': ', count, ' / ', algorithms.length, ' timed',
-                    count ? ', avg ' + SpeedCubing.formatTime(sum / count) : '',
-                    ', ', known, ' known',
-                '</span>'
+                '<div class="f-progress">',
+                    '<div class="f-set">', key, '</div>',
+                    '<div class="f-bars">',
+                        SpeedCubing.reportBar('f-known', known, algorithms.length, 'known'),
+                        SpeedCubing.reportBar('f-timed', count, algorithms.length, 'timed'),
+                    '</div>',
+                    '<div class="f-avg">', count ? 'avg <strong>' + SpeedCubing.formatTime(sum / count) + '</strong>' : '', '</div>',
+                '</div>'
             ].join(''));
         });
+
+        timed = SpeedCubing.sortSlow(timed);
+        if (learn.length) {
+            hints.push('<span class="f-hint-learn" data-alg-id="' + learn[0].name + '">Learn next: <strong>' + learn[0].name + '</strong></span>');
+        }
+        if (timed.length) {
+            hints.push('<span class="f-hint-train" data-alg-id="' + timed[0].name + '">Train <strong>' + timed[0].name + '</strong>, your slowest (' +
+                SpeedCubing.formatTime(times[timed[0].name][0]) + ')</span>');
+        } else if (untimed.length) {
+            hints.push('<span class="f-hint-train" data-alg-id="' + untimed[0].name + '">Time <strong>' + untimed[0].name + '</strong>, known but no time yet</span>');
+        }
+        if (hints.length === 0) {
+            hints.push('<span>All the algorithms are known</span>');
+        }
 
         $('#report-train').prop('disabled', timed.length === 0);
 
@@ -296,7 +442,6 @@ var SpeedCubing = {
                 '</div>'
             ].join('');
         } else {
-            timed = SpeedCubing.sortSlow(timed);
             max = times[timed[0].name][0];
             html = [
                 '<table class="table table-sm table-hover">',
@@ -322,7 +467,18 @@ var SpeedCubing = {
         html += SpeedCubing.reportList('To learn', 'f-list-learn', learn, true) +
             SpeedCubing.reportList('Known, no time yet', 'f-list-untimed', untimed, false);
 
-        $('#reportModal .modal-body').html('<div class="f-summary">' + summary.join(' ') + '</div>' + html);
+        $('#report-body').html('<div class="f-summary">' + summary.join('') +
+            '<div class="f-hints">' + hints.join('') + '</div></div>' + html);
+    },
+
+    // a progress bar of the report: count of total
+    reportBar: function(cls, count, total, text) {
+        return [
+            '<div class="f-bar-row">',
+                '<div class="f-track"><div class="f-fill ', cls, '" style="width: ', total ? Math.round(count * 100 / total) : 0, '%"></div></div>',
+                '<span>', count, ' / ', total, ' ', text, '</span>',
+            '</div>'
+        ].join('');
     },
 
     // a grid of small images in the report; nothing when the list is empty
@@ -492,11 +648,15 @@ var SpeedCubing = {
         $('body').removeClass('f-timer');
         SpeedCubing.unlockScreen();
         SpeedCubing.showAlgo();
+        if (SpeedCubing.page === 'report') {
+            SpeedCubing.showReport();
+        }
     },
 
+    // back to the page the timer was opened from
     closeTimer: function() {
         SpeedCubing.hideTimer();
-        SpeedCubing.setRoute('');
+        SpeedCubing.setRoute(SpeedCubing.pageRoute());
     },
 
     // fills #algModal
@@ -519,7 +679,7 @@ var SpeedCubing = {
         $('#use-in-filter').prop('checked', SpeedCubing.settings.favorites.indexOf(id) !== -1);
     },
 
-    // the route is the hash of the URL: '<id>' an open algorithm, 'timer' or 'timer/<id>' the timer
+    // the route is the hash of the URL: '<id>' an open algorithm, 'timer' or 'timer/<id>' the timer, 'face', 'report' and 'login' the pages
     getRoute: function() {
         return decodeURIComponent(location.hash.replace(/^#/, ''));
     },
@@ -548,7 +708,13 @@ var SpeedCubing = {
         if (!SpeedCubing.algKeys) {
             return;
         }
-        if (parts[0] === 'timer') {
+        if (route === '' || (route !== 'algorithms' && SpeedCubing.pages[route])) {
+            if (open) {
+                SpeedCubing.hideTimer();
+            }
+            modal.modal('hide');
+            SpeedCubing.showPage(route || 'algorithms');
+        } else if (parts[0] === 'timer') {
             id = SpeedCubing.get(parts[1]) ? parts[1] : null;
             modal.modal('hide');
             if (!open || SpeedCubing.timer.id !== id) {
@@ -684,6 +850,7 @@ var SpeedCubing = {
         var $algorithms = $('#algorithms');
         $algorithms.html('');
         $algorithms.append(elements.join(''));
+        SpeedCubing.showFilters(show.length);
     },
 
     emptyList: function(listType) {
@@ -733,6 +900,7 @@ var SpeedCubing = {
                 SpeedCubing.alg = algorithms;
                 SpeedCubing.algKeys = algKeys;
                 SpeedCubing.showAlgo();
+                SpeedCubing.showPage(SpeedCubing.page);
                 SpeedCubing.route();
             }
         });
@@ -755,7 +923,11 @@ $('#algModal').on('shown.bs.modal', function () {
 $('#algModal').on('hidden.bs.modal', function () {
     // not when the timer was opened from it
     if (SpeedCubing.getRoute() === $(this).data('alg-id')) {
-        SpeedCubing.setRoute('');
+        SpeedCubing.setRoute(SpeedCubing.pageRoute());
+    }
+    // Known may have changed
+    if (SpeedCubing.page === 'report') {
+        SpeedCubing.showReport();
     }
 });
 $(window).on('hashchange', function () {
@@ -805,7 +977,7 @@ $('#option-show-favorites, #option-show-known, #option-show-learn').change(funct
     var input = $(this),
         checked = input.is(":checked");
     if (checked) {
-        $('#settings input[name="option-show"]').not(input).prop('checked', false).parent('.btn').removeClass('active');
+        $('#filters input[name="option-show"]').not(input).prop('checked', false);
     }
     SpeedCubing.save({listType: checked ? this.id.replace('option-show-', '') : 'all'});
     SpeedCubing.showAlgo();
@@ -848,35 +1020,85 @@ $('#alg-timer').click(function () {
     SpeedCubing.openTimer($('#algModal').data('alg-id'));
 });
 
-$('#open-timer').click(function () {
+$('.f-open-timer').click(function () {
     $(this).blur();
     SpeedCubing.openTimer();
 });
 
-$('#reportModal').on('show.bs.modal', function () {
-    SpeedCubing.showReport();
+$('[data-page]').click(function () {
+    var page = $(this).blur().data('page');
+    SpeedCubing.showPage(page);
+    SpeedCubing.setRoute(SpeedCubing.pageRoute());
+    window.scrollTo(0, 0);
 });
-$('#reportModal').on('click', 'tr[data-alg-id], .f-list-untimed li', function () {
-    $('#reportModal').modal('hide');
-    SpeedCubing.openTimer($(this).data('alg-id'));
+$('#face-scramble').click(function () {
+    $(this).blur();
+    SpeedCubing.scrambleFace();
 });
-// two modals at once break the scroll of the page, so the algorithm opens after the report is hidden
-$('#reportModal').on('click', '.f-list-learn li', function () {
-    var id = $(this).data('alg-id');
-    $('#reportModal').one('hidden.bs.modal', function () {
-        SpeedCubing.showAlg(id);
-        $('#algModal').modal('show');
-    }).modal('hide');
+$('#face-size').change(function () {
+    SpeedCubing.save({faceSize: $(this).blur().val() * 1});
+    SpeedCubing.scrambleFace();
 });
-$('#report-train').click(function () {
-    $('#reportModal tr[data-alg-id]').first().click();
+// drag a piece over another one to copy its color
+$('#face-grid').on('dragstart', '.f-piece', function (event) {
+    var data = event.originalEvent.dataTransfer;
+    data.effectAllowed = 'copy';
+    data.setData('text', this.style.background);
+}).on('dragover', '.f-piece', function (event) {
+    event.preventDefault();
+}).on('dragenter', '.f-piece', function () {
+    $(this).addClass('f-drop');
+}).on('dragleave', '.f-piece', function () {
+    $(this).removeClass('f-drop');
+}).on('drop', '.f-piece', function (event) {
+    event.preventDefault();
+    this.style.background = event.originalEvent.dataTransfer.getData('text');
+    $(this).removeClass('f-drop');
 });
 
-// close the menu on a tap outside it
+$('#report-page').on('click', 'tr[data-alg-id], .f-list-untimed li, .f-hint-train', function () {
+    SpeedCubing.openTimer($(this).data('alg-id'));
+});
+$('#report-page').on('click', '.f-list-learn li, .f-hint-learn', function () {
+    SpeedCubing.showAlg($(this).data('alg-id'));
+    $('#algModal').modal('show');
+});
+$('#report-train').click(function () {
+    $('#report-page tr[data-alg-id]').first().click();
+});
+
+// the x of a chip turns its filter off, anything else in the bar opens or closes the filters
+$('#filter-bar').on('click', function (event) {
+    var x = $(event.target).closest('.f-chip-x');
+    if (x.length) {
+        // the chips are drawn again, so the click must not get to the "tap outside" below
+        event.stopPropagation();
+        $('#' + x.data('option')).prop('checked', x.data('checked')).change();
+    } else {
+        SpeedCubing.toggleFilters();
+    }
+});
+$('.f-open-filters').click(function () {
+    $(this).blur();
+    SpeedCubing.toggleFilters();
+});
+$('#filters-close, #filters-show').click(function () {
+    SpeedCubing.toggleFilters(false);
+});
+$('#filters-all').click(function () {
+    SpeedCubing.save({show: {F2L: true, OLL: true, PLL: true}});
+    SpeedCubing.showOptions();
+    SpeedCubing.showAlgo();
+});
+$('#filters-clear').click(function () {
+    SpeedCubing.save({show: {F2L: true, OLL: true, PLL: true}, listType: 'all', sort: 'default'});
+    SpeedCubing.showOptions();
+    SpeedCubing.showAlgo();
+});
+// close the filters on a tap outside them
 $(document).on('click', function (event) {
-    var menu = $('#navbarNavDropdown');
-    if (menu.hasClass('show') && !$(event.target).closest('#settings').length) {
-        menu.collapse('hide');
+    if ($('body').hasClass('f-filters') && !$(event.target).closest('#filters, #filter-bar, .f-open-filters').length) {
+        SpeedCubing.toggleFilters(false);
     }
 });
 
@@ -904,6 +1126,10 @@ $(document).on('keydown', function (event) {
         if (event.which === 27) {
             $('#prompt').remove();
         }
+        return;
+    }
+    if (event.which === 27 && $('body').hasClass('f-filters')) {
+        SpeedCubing.toggleFilters(false);
         return;
     }
     if (!$('body').hasClass('f-timer')) {

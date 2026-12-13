@@ -16,10 +16,13 @@ Preview [Speed-Cubing App](https://nmatei.github.io/speedcubing-algoritms/)
 - [x] Simple timer with a random scramble, for 2x2 to 7x7 and Megaminx, with the times kept for each cube
 - [x] The open algorithm or timer stays after a refresh (`#OLL-22`, `#timer`, `#timer/OLL-22`)
 - [x] Sort by algorithm average (to practice the slowest)
-- [x] Report with the slowest algorithms, the ones to learn and the ones without a time
+- [x] Report with the progress of each set, the slowest algorithms, the ones to learn and the ones without a time
+- [x] Filters as chips, in a panel (a bottom sheet on phones); main buttons at the bottom on phones
 - [ ] Add 4x4 algorithms
 - [ ] Add 5x5 algorithms
-- [ ] rubik face nmatei.github.io (nmatei.github.io/js/rubik.js)
+- [x] Face: one face with random colors to copy on the cube (`#face`), from nmatei.github.io
+- [x] Face and Report are pages (`#face`, `#report`), the buttons show the page that is open
+- [ ] Login (the page only says it is coming soon)
 
 
 ## Development

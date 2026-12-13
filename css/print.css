@@ -31,7 +31,7 @@ body {
 #settings {
     position: static;
 }
-#timer, .algorithm .f-time, .algorithm .f-marks {
+#timer, #tabs, #filters, #filters-cover, .algorithm .f-time, .algorithm .f-marks {
     display: none !important;
 }
 .algorithm.f-known {

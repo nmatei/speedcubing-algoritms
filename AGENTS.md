@@ -1,7 +1,7 @@
 # speedcubing-algoritms
 
 A static web page that shows Rubik's cube speedcubing algorithms (F2L, OLL, PLL) as
-tiles, with favorites, a scramble and a timer for each algorithm and a print view. Personal project,
+tiles, with favorites, a scramble and a timer for each algorithm, a Face view and a print view. Personal project,
 used by cubers through GitHub Pages: https://nmatei.github.io/speedcubing-algoritms/
 
 ## Stack
@@ -36,8 +36,10 @@ change. Opening `index.html` from `file://` does not work, because the page load
 `algorithms/all.json` with `$.ajax`.
 
 ## Layout
-- `index.html` — the only page: navbar with filters, the `#algorithms` list, the modals
-  (`#algModal`, `#reportModal`) and the `#timer` overlay.
+- `index.html` — the only page: the `#settings` navbar (`#filter-bar` with the chips, the
+  `#filters` panel, the tools), the `#tabs` bottom bar of phones, the `#algorithms` list,
+  the `#face-page`, `#report-page` and `#login-page` pages, the `#algModal` modal and the `#timer`
+  overlay.
 - `js/app.js` — all app logic, in the global `SpeedCubing` object.
 - `js/bs-config.js` — `browser-sync` config for `npm start`. Node only, not loaded by the page.
 - `css/style.css` — screen styles. `css/print.css` — overrides for `media="print"`.
@@ -93,9 +95,19 @@ API). Every push to `master` publishes the whole repo root.
   in `css/style.css`; anything added to a tile must not change its height (the marks are
   positioned in the corner, and the time row is on every tile, `∞` when there is no
   time, for this reason).
-- The navbar collapses below 1200px (`navbar-expand-xl`), because the button groups do
-  not fit on one row under that. The overlay rules in `css/style.css` use the same
-  breakpoint; change both together.
+- Below 768px the tools of the navbar are hidden and `#tabs` (fixed at the bottom) has
+  the same buttons, and `#filters` is a bottom sheet instead of a panel under the bar.
+  All of it is one `max-width: 767.98px` block in `css/style.css`; a button added to
+  `.navbar-tools` must be added to `#tabs` too, with the same class or `data-page`.
+  The phone rules that override a page's padding are in a second block at the end of
+  the file, so they win.
+- `#filters` and `#filters-cover` are inside `#settings` (z-index 1030) and `#tabs` is
+  1029, so on phones the sheet and its cover are over the bottom bar.
+- No element may have the id of a route (`face`, `report`, `timer`, an algorithm name):
+  the browser scrolls to it when the hash changes and the top goes under the navbar.
+  This is why the pages are `#face-page` and `#report-page`.
+- `html, body` are `height: 100%`, so padding or margin at the bottom of the body adds
+  no scroll. Room for `#tabs` is padding on each page element.
 - GitHub Pages publishes everything in the repo root, so any file added there becomes
   public at the site URL.
 
@@ -114,8 +126,12 @@ API). Every push to `master` publishes the whole repo root.
   only those.
 - Known — the algorithms the user ticked as known in the modal (`settings.known`, saved
   by name like favorites). `listType` is `all`, `favorites`, `known` or `learn`
-  ("To learn" = not known). The navbar has no "All" button: the three filters are
-  on/off buttons, one at a time, and none checked means `all`.
+  ("To learn" = not known). There is no "All" option: the three "Only" filters are
+  on/off, one at a time, and none checked means `all`.
+- Filters — the `#filters` panel: Sets, Only, Sort and Formula, inputs named
+  `option-...`. The chips in `#filter-bar` (`SpeedCubing.showFilters`) show the sets, the
+  `listType` and the `slow` sort; "All" when the three sets are on. The `×` of a chip
+  changes its input and triggers `change`, so there is one code path for a setting.
 - Time — `settings.times[<name>]` is `[average in ms, number of solves]`. Single results
   are not kept. `settings.sort` is `default` or `slow` (slowest first).
 - Timer — the `#timer` overlay. Opened on an algorithm, the result goes into its time
@@ -127,11 +143,20 @@ API). Every push to `master` publishes the whole repo root.
   "Reset" and confirms. While the
   timer is open the screen is kept on with the Screen Wake Lock API, where the browser
   has it.
-- Report — all the algorithms, whatever the navbar filters: the timed ones, slowest
+- Report — all the algorithms, whatever the filters: for each set the known and timed
+  counts as bars, a hint of what to learn and to train next, the timed ones, slowest
   first, then "To learn" (not known) and "Known, no time yet".
+- Page — what is under the navbar: `algorithms`, `face`, `report` or `login`
+  (`SpeedCubing.page`, set by `SpeedCubing.showPage`, class `f-page-<page>` on `body`).
+  A button with `data-page` opens its page and is `active` while it is shown. The timer
+  and `#algModal` open over the page and close back to it.
+- Login — the `login` page, a placeholder that only says "Coming soon".
+- Face — the `face` page: one face of `settings.faceSize` (2 to 7) pieces with random
+  colors, to copy on one face of a real cube. Not a state of a cube. A piece can be
+  dragged over another to copy its color (mouse only).
 - Route — the hash of the URL, so a refresh or Back keeps the view: `#OLL-22` the open
   algorithm (`#algModal`), `#timer` the simple timer, `#timer/OLL-22` the timer of an
-  algorithm. `SpeedCubing.route` brings the page to the hash; whatever opens or closes a
+  algorithm, `#face`, `#report` and `#login` the pages. `SpeedCubing.route` brings the page to the hash; whatever opens or closes a
   view calls `SpeedCubing.setRoute`.
 
 ## Documentation
