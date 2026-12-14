@@ -140,7 +140,9 @@ API). Every push to `master` publishes the whole repo root.
   `SpeedCubing.cubes`: `2x2` to `7x7`, `Megaminx`), gets a random scramble for it (random
   moves, not a random state) and a session for each cube: the list of solves
   (`settings.sessions[<cube>]`, in ms) and their average, saved until the user presses
-  "Reset" and confirms. While the
+  "Reset" and confirms. The navbar (from 768px, with "Timer" in `#page-title` instead of `#filter`) or `#tabs`
+  (phones) stays visible around the timer, with `.f-open-timer` `active`; `#timer-cover`
+  is over them only while the time runs (`f-running`). While the
   timer is open the screen is kept on with the Screen Wake Lock API, where the browser
   has it.
 - Report — all the algorithms, whatever the filters: for each set the known and timed

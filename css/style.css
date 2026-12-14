@@ -29,7 +29,11 @@ body.f-page-algorithms #algorithms, body.f-page-algorithms #filter,
 body.f-page-face #face-page, body.f-page-report #report-page, body.f-page-login #login-page {
     display: block;
 }
-body:not(.f-page-algorithms) #page-title {
+/* the timer has no filters, its title is in the navbar */
+body.f-timer #filter {
+    display: none;
+}
+body:not(.f-page-algorithms) #page-title, body.f-timer #page-title {
     display: block;
     flex: 1 1 auto;
     margin: 0;
@@ -794,6 +798,14 @@ body.f-timer #timer {
         padding: calc(15px + env(safe-area-inset-top)) calc(15px + env(safe-area-inset-right)) calc(15px + env(safe-area-inset-bottom)) calc(15px + env(safe-area-inset-left));
     }
 }
+/* from a tablet up the navbar stays over the timer; while the time runs #timer-cover is over it, so any tap is a stop */
+@media (min-width: 768px) {
+    #timer {
+        top: 62px;
+        top: calc(62px + env(safe-area-inset-top));
+        padding-top: 15px;
+    }
+}
 /* one row: "Reset", the title or the cube in the middle, the close button */
 #timer-header {
     position: relative;
@@ -1177,6 +1189,12 @@ body.f-icons #timer-info .formula:before {
     .navbar-brand {
         margin-right: 6px;
         padding: 7px 4px;
+    }
+    /* #tabs stays under the timer (56px and its border); while the time runs #timer-cover is over it, so any tap is a stop */
+    #timer {
+        bottom: 57px;
+        bottom: calc(57px + env(safe-area-inset-bottom));
+        padding-bottom: 15px;
     }
     /* less height for the face, the navbar and #tabs take from it */
     #face-grid {

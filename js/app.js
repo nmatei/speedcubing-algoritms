@@ -638,6 +638,10 @@ var SpeedCubing = {
         SpeedCubing.showTimerInfo();
         SpeedCubing.setTimerState('idle');
         $('body').addClass('f-timer');
+        // the navbar and, on phones, #tabs stay around the timer
+        $('#page-title').text('Timer');
+        $('[data-page]').removeClass('active');
+        $('.f-open-timer').addClass('active');
         SpeedCubing.setRoute(id ? 'timer/' + id : 'timer');
     },
 
@@ -646,6 +650,9 @@ var SpeedCubing = {
         clearTimeout(timer.hold);
         clearInterval(timer.tick);
         $('body').removeClass('f-timer');
+        $('.f-open-timer').removeClass('active');
+        $('#page-title').text(SpeedCubing.pages[SpeedCubing.page]);
+        $('[data-page="' + SpeedCubing.page + '"]').addClass('active');
         SpeedCubing.unlockScreen();
         SpeedCubing.showAlgo();
         if (SpeedCubing.page === 'report') {
@@ -1027,6 +1034,10 @@ $('.f-open-timer').click(function () {
 
 $('[data-page]').click(function () {
     var page = $(this).blur().data('page');
+    // from the timer; the route of "Algorithms" gives no hashchange to close it
+    if ($('body').hasClass('f-timer')) {
+        SpeedCubing.hideTimer();
+    }
     SpeedCubing.showPage(page);
     SpeedCubing.setRoute(SpeedCubing.pageRoute());
     window.scrollTo(0, 0);
