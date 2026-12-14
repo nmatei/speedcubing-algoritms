@@ -1,5 +1,7 @@
 html, body {
     height:100%;
+    /* no zoom on double tap, like an app; scroll and pinch still work */
+    touch-action: manipulation;
 }
 body {
     padding-top: 62px;
