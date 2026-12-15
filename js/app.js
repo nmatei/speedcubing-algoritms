@@ -113,16 +113,64 @@ var SpeedCubing = {
         if (!SpeedCubing.cubes[SpeedCubing.settings.cube]) {
             SpeedCubing.settings.cube = '3x3';
         }
-        $('#timer-cube').html($.map(SpeedCubing.cubes, function (cube, name) {
-            return '<option>' + name + '</option>';
-        }).join(''));
 
         if (!(SpeedCubing.settings.faceSize >= 2 && SpeedCubing.settings.faceSize <= 7)) {
             SpeedCubing.settings.faceSize = 3;
         }
-        $('#face-size').html([2, 3, 4, 5, 6, 7].map(function (size) {
-            return '<option value="' + size + '">' + size + 'x' + size + '</option>';
+    },
+
+    // what #cube picks: 'cube' in the simple timer, 'size' on the Face page, '' when it is hidden
+    cubeMode: function() {
+        if ($('body').hasClass('f-timer')) {
+            return SpeedCubing.timer.id ? '' : 'cube';
+        }
+        return SpeedCubing.page === 'face' ? 'size' : '';
+    },
+
+    // the chip and the options of #cube, closed
+    showCube: function() {
+        var mode = SpeedCubing.cubeMode(),
+            value = mode === 'size' ? SpeedCubing.settings.faceSize + '' : SpeedCubing.settings.cube,
+            names = mode === 'size' ? [2, 3, 4, 5, 6, 7] : Object.keys(SpeedCubing.cubes);
+        SpeedCubing.toggleCube(false);
+        $('body').toggleClass('f-cube', !!mode);
+        if (!mode) {
+            return;
+        }
+        $('#cube-chip').text(mode === 'size' ? value + 'x' + value : value);
+        $('#cube-options').html(names.map(function (name) {
+            name += '';
+            return [
+                '<label class="f-check f-option">',
+                    '<input type="radio" name="option-cube" value="' + name + '" autocomplete="off"' + (name === value ? ' checked' : '') + '>',
+                    '<span>' + (mode === 'size' ? name + 'x' + name : name) + '</span>',
+                '</label>'
+            ].join('');
         }).join(''));
+    },
+
+    // open: true or false; without it the panel is switched
+    toggleCube: function(open) {
+        $('body').toggleClass('f-cubes', open);
+    },
+
+    // value: a key of SpeedCubing.cubes in the simple timer, a size on the Face page
+    setCube: function(value) {
+        if (SpeedCubing.cubeMode() === 'size') {
+            if (value * 1 !== SpeedCubing.settings.faceSize) {
+                SpeedCubing.save({faceSize: value * 1});
+                SpeedCubing.scrambleFace();
+            }
+        } else if (value !== SpeedCubing.settings.cube) {
+            SpeedCubing.save({cube: value});
+            SpeedCubing.timer.ms = 0;
+            $('#timer-time').html(SpeedCubing.timeDigits(0));
+            SpeedCubing.showSession();
+            SpeedCubing.showTimerInfo();
+            SpeedCubing.setTimerState('idle');
+            SpeedCubing.setTimerEditing(false);
+        }
+        SpeedCubing.showCube();
     },
 
     // the inputs of #filters, from the settings
@@ -238,8 +286,8 @@ var SpeedCubing = {
         $('#page-title').text(SpeedCubing.pages[page]);
         $('[data-page]').removeClass('active').filter('[data-page="' + page + '"]').addClass('active');
         SpeedCubing.toggleFilters(false);
+        SpeedCubing.showCube();
         if (page === 'face') {
-            $('#face-size').val(SpeedCubing.settings.faceSize);
             // the same face when coming back from the timer or an algorithm
             if (!$('#face-grid').children().length) {
                 SpeedCubing.scrambleFace();
@@ -658,7 +706,6 @@ var SpeedCubing = {
         var timer = SpeedCubing.timer;
         timer.id = id || null;
         timer.ms = 0;
-        $('#timer-cube').val(SpeedCubing.settings.cube);
         SpeedCubing.showSession();
         SpeedCubing.lockScreen();
         $('#timer').toggleClass('f-alg', !!id);
@@ -667,6 +714,7 @@ var SpeedCubing = {
         SpeedCubing.setTimerState('idle');
         SpeedCubing.setTimerEditing(false);
         $('body').addClass('f-timer');
+        SpeedCubing.showCube();
         // the navbar and, on phones, #tabs stay around the timer
         $('#page-title').text('Timer');
         $('[data-page]').removeClass('active');
@@ -680,6 +728,7 @@ var SpeedCubing = {
         clearInterval(timer.tick);
         SpeedCubing.setTimerEditing(false);
         $('body').removeClass('f-timer');
+        SpeedCubing.showCube();
         $('.f-open-timer').removeClass('active');
         $('#page-title').text(SpeedCubing.pages[SpeedCubing.page]);
         $('[data-page="' + SpeedCubing.page + '"]').addClass('active');
@@ -814,10 +863,10 @@ var SpeedCubing = {
 
     // buttons keep their click, the header does nothing, and the list of solves can be scrolled when the
     // time is not running (while it runs #timer-cover is over all of them, so any tap is a stop);
-    // nothing starts the timer while the solves are edited
+    // nothing starts the timer while the solves are edited or #cube-menu is open
     timerSkip: function(event) {
         var target = $(event.target);
-        return SpeedCubing.timer.editing || target.closest('button, #timer-header').length > 0 ||
+        return SpeedCubing.timer.editing || $('body').hasClass('f-cubes') || target.closest('button, #timer-header').length > 0 ||
             (SpeedCubing.timer.state !== 'running' && target.closest('#timer-session-list').length > 0);
     },
 
@@ -1077,10 +1126,6 @@ $('#face-scramble').click(function () {
     $(this).blur();
     SpeedCubing.scrambleFace();
 });
-$('#face-size').change(function () {
-    SpeedCubing.save({faceSize: $(this).blur().val() * 1});
-    SpeedCubing.scrambleFace();
-});
 // drag a piece over another one to copy its color
 $('#face-grid').on('dragstart', '.f-piece', function (event) {
     var data = event.originalEvent.dataTransfer;
@@ -1137,8 +1182,11 @@ $('#filters-clear').click(function () {
     SpeedCubing.showOptions();
     SpeedCubing.showAlgo();
 });
-// close the filters on a tap outside them
+// close the filters and #cube-menu on a tap outside them
 $(document).on('click', function (event) {
+    if ($('body').hasClass('f-cubes') && !$(event.target).closest('#cube').length) {
+        SpeedCubing.toggleCube(false);
+    }
     if ($('body').hasClass('f-filters') && !$(event.target).closest('#filters, #filter-bar, .f-open-filters').length) {
         SpeedCubing.toggleFilters(false);
     }
@@ -1172,6 +1220,13 @@ $(document).on('keydown', function (event) {
     }
     if (event.which === 27 && $('body').hasClass('f-filters')) {
         SpeedCubing.toggleFilters(false);
+        return;
+    }
+    // the open panel takes the keys of the timer
+    if ($('body').hasClass('f-cubes')) {
+        if (event.which === 27) {
+            SpeedCubing.toggleCube(false);
+        }
         return;
     }
     if (!$('body').hasClass('f-timer')) {
@@ -1231,15 +1286,17 @@ $('#timer-session-new').click(function () {
     $(this).blur();
     SpeedCubing.confirm('Reset the times of the <strong>' + SpeedCubing.settings.cube + '</strong> timer?', 'Reset', SpeedCubing.resetSession);
 });
-$('#timer-cube').change(function () {
-    // blur: Space must start the timer, not open the list again
-    SpeedCubing.save({cube: $(this).blur().val()});
-    SpeedCubing.timer.ms = 0;
-    $('#timer-time').html(SpeedCubing.timeDigits(0));
-    SpeedCubing.showSession();
-    SpeedCubing.showTimerInfo();
-    SpeedCubing.setTimerState('idle');
-    SpeedCubing.setTimerEditing(false);
+$('#cube-bar').click(function () {
+    // blur: Space must start the timer, not press the button again
+    $('#cube-toggle').blur();
+    SpeedCubing.toggleCube();
+});
+$('#cube-close').click(function () {
+    SpeedCubing.toggleCube(false);
+});
+// click, not change: the checked option closes the panel too
+$('#cube-options').on('click', 'input', function () {
+    SpeedCubing.setCube(this.value);
 });
 // the browser drops the wake lock when the page is hidden
 $(document).on('visibilitychange', function () {

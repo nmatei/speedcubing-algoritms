@@ -30,8 +30,10 @@ body {
 }
 #settings {
     position: static;
+    height: auto;
+    border-bottom: 0;
 }
-#timer, #tabs, #filters, #filters-cover, .algorithm .f-time, .algorithm .f-marks {
+#timer, #tabs, #filters, #filters-cover, #cube, .algorithm .f-time, .algorithm .f-marks {
     display: none !important;
 }
 .algorithm.f-known {
@@ -39,4 +41,8 @@ body {
 }
 .algorithm:nth-child(n) {
     clear: none;
+}
+/* the paper keeps the old padding, so the same tiles fit on a row */
+#algorithms {
+    padding: 5px;
 }

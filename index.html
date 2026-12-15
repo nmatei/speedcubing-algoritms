@@ -34,7 +34,7 @@
             <button type="button" id="filters-toggle"><svg class="f-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="f-label"> Filters</span></button>
         </div>
 
-        <div id="filters">
+        <div id="filters" class="f-panel">
             <div class="f-handle"></div>
             <div class="f-head">
                 <h5>Filters</h5>
@@ -94,6 +94,22 @@
         </div>
     </div>
 
+    <div id="cube">
+        <div id="cube-bar" title="Cube">
+            <span class="f-chip f-all" id="cube-chip"></span>
+            <button type="button" id="cube-toggle" aria-label="Cube"><svg class="f-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+
+        <div id="cube-menu" class="f-panel">
+            <div class="f-handle"></div>
+            <div class="f-head">
+                <h5>Cube</h5>
+                <button type="button" class="close" id="cube-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="f-body" id="cube-options"></div>
+        </div>
+    </div>
+
     <div class="navbar-tools">
         <button type="button" class="btn btn-outline-light" data-page="algorithms" title="Algorithms"><svg class="f-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span> Algorithms</span></button>
         <button type="button" class="btn btn-outline-light f-open-timer" title="Timer"><svg class="f-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M12 14V9.5M9.5 2.5h5M12 2.5v4M18 7.5l1.5-1.5"/></svg><span> Timer</span></button>
@@ -119,7 +135,6 @@
 
 <div id="face-page">
     <div id="face-header">
-        <select id="face-size" aria-label="Size"></select>
         <button type="button" class="btn btn-sm btn-outline-light" id="face-scramble"><svg class="f-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.6 0 2.8-1 3.8-2.5M21 7h-3.5c-1.6 0-2.8 1-3.8 2.5M18 4l3 3-3 3M18 14l3 3-3 3"/></svg> Scramble</button>
     </div>
     <div id="face-hint">Make <strong>one face</strong> of the cube look like this</div>
@@ -172,7 +187,6 @@
         <button type="button" class="btn btn-sm btn-outline-light" id="timer-edit" title="Edit" aria-label="Edit"><svg class="f-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5"/></svg></button>
         <button type="button" class="btn btn-sm btn-outline-light" id="timer-reset">Reset</button>
         <h5 id="timer-title"></h5>
-        <select id="timer-cube" aria-label="Cube"></select>
     </div>
     <div id="timer-info"></div>
     <div id="timer-time"></div>

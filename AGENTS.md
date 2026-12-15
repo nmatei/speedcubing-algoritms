@@ -37,7 +37,7 @@ change. Opening `index.html` from `file://` does not work, because the page load
 
 ## Layout
 - `index.html` — the only page: the `#settings` navbar (`#filter-bar` with the chips, the
-  `#filters` panel, the tools), the `#tabs` bottom bar of phones, the `#algorithms` list,
+  `#filters` panel, the `#cube` picker, the tools), the `#tabs` bottom bar of phones, the `#algorithms` list,
   the `#face-page`, `#report-page` and `#login-page` pages, the `#algModal` modal and the `#timer`
   overlay.
 - `js/app.js` — all app logic, in the global `SpeedCubing` object.
@@ -136,7 +136,7 @@ API). Every push to `master` publishes the whole repo root.
   are not kept. `settings.sort` is `default` or `slow` (slowest first).
 - Timer — the `#timer` overlay. Opened on an algorithm, the result goes into its time
   only when the user presses "Add to average". Opened from the navbar, it is the simple
-  timer: the user picks a cube in the header (`settings.cube`, a key of
+  timer: the user picks a cube in `#cube` (`settings.cube`, a key of
   `SpeedCubing.cubes`: `2x2` to `7x7`, `Megaminx`), gets a random scramble for it (random
   moves, not a random state) and a session for each cube: the list of solves
   (`settings.sessions[<cube>]`, in ms) and their average, saved until the user presses
@@ -150,6 +150,10 @@ API). Every push to `master` publishes the whole repo root.
 - Report — all the algorithms, whatever the filters: for each set the known and timed
   counts as bars, a hint of what to learn and to train next, the timed ones, slowest
   first, then "To learn" (not known) and "Known, no time yet".
+- `#cube` — the picker on the right of the navbar: a bar with the value as a chip and the
+  `#cube-menu` panel, built like the filters (`.f-panel`, a bottom sheet on phones). It
+  picks the cube in the simple timer and `settings.faceSize` on the Face page, and is
+  hidden everywhere else (`SpeedCubing.cubeMode`, `showCube`, `setCube`).
 - Page — what is under the navbar: `algorithms`, `face`, `report` or `login`
   (`SpeedCubing.page`, set by `SpeedCubing.showPage`, class `f-page-<page>` on `body`).
   A button with `data-page` opens its page and is `active` while it is shown. The timer

@@ -14,6 +14,7 @@ body {
         padding-right: env(safe-area-inset-right);
     }
     #settings {
+        height: calc(62px + env(safe-area-inset-top));
         padding-top: calc(.5rem + env(safe-area-inset-top));
         padding-left: calc(1rem + env(safe-area-inset-left));
         padding-right: calc(1rem + env(safe-area-inset-right));
@@ -46,6 +47,9 @@ body:not(.f-page-algorithms) #page-title, body.f-timer #page-title {
 /* one row: the logo, the filter bar, the tools */
 #settings {
     flex-wrap: nowrap;
+    /* 62px with the line under it (as the one over #tabs): the pages and the timer start there */
+    height: 62px;
+    border-bottom: 1px solid #454d55;
 }
 #filter {
     position: relative;
@@ -54,7 +58,7 @@ body:not(.f-page-algorithms) #page-title, body.f-timer #page-title {
     max-width: 620px;
 }
 /* looks like a search box: the chips of what is selected, the count, the button */
-#filter-bar {
+#filter-bar, #cube-bar {
     display: flex;
     align-items: center;
     height: 42px;
@@ -64,7 +68,7 @@ body:not(.f-page-algorithms) #page-title, body.f-timer #page-title {
     background: #23272b;
     cursor: pointer;
 }
-#filter-bar:hover, body.f-filters #filter-bar {
+#filter-bar:hover, body.f-filters #filter-bar, #cube-bar:hover, body.f-cubes #cube-bar {
     border-color: #29a7e1;
 }
 #filter-chips {
@@ -121,7 +125,7 @@ body:not(.f-page-algorithms) #page-title, body.f-timer #page-title {
     font-size: 14px;
     white-space: nowrap;
 }
-#filters-toggle {
+#filters-toggle, #cube-toggle {
     flex: none;
     height: 30px;
     padding: 0 12px;
@@ -134,8 +138,34 @@ body:not(.f-page-algorithms) #page-title, body.f-timer #page-title {
     white-space: nowrap;
 }
 
-/* the panel under the bar; a bottom sheet on phones */
-#filters {
+/* the cube of the simple timer and the size of the face: the same bar and panel as the filters, on the right of the navbar;
+   over the timer while its panel is open */
+#cube {
+    display: none;
+    position: relative;
+    flex: none;
+}
+body.f-cube #cube {
+    display: block;
+}
+body.f-cubes #settings {
+    z-index: 1070;
+}
+#cube-toggle {
+    padding: 0 7px;
+}
+#cube-menu {
+    right: 0;
+    left: auto;
+    width: 300px;
+    min-width: 0;
+}
+#cube-menu .f-body {
+    padding-top: 14px;
+}
+
+/* the panel under a bar (#filters, #cube-menu); a bottom sheet on phones */
+.f-panel {
     position: absolute;
     top: calc(100% + 10px);
     left: 0;
@@ -155,39 +185,39 @@ body:not(.f-page-algorithms) #page-title, body.f-timer #page-title {
     transform: translateY(-6px);
     transition: opacity 0.15s, transform 0.2s, visibility 0s 0.2s;
 }
-body.f-filters #filters {
+body.f-filters #filters, body.f-cubes #cube-menu {
     visibility: visible;
     opacity: 1;
     -webkit-transform: none;
     transform: none;
     transition: opacity 0.15s, transform 0.2s;
 }
-#filters .f-handle, #filters .f-head {
+.f-panel .f-handle, .f-panel .f-head {
     display: none;
 }
-#filters .f-body {
+.f-panel .f-body {
     flex: 1 1 auto;
     padding: 6px 20px 10px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
 }
-#filters .f-section {
+.f-panel .f-section {
     margin-top: 12px;
 }
-#filters .f-title {
+.f-panel .f-title {
     margin-bottom: 8px;
     font-weight: bold;
 }
-#filters .f-title small {
+.f-panel .f-title small {
     margin-left: 6px;
     color: #6c757d;
 }
-#filters .f-title .btn {
+.f-panel .f-title .btn {
     float: right;
     padding: 0;
     font-weight: 600;
 }
-#filters .f-option {
+.f-panel .f-option {
     margin: 0 6px 6px 0;
 }
 .f-option input:checked + span {
@@ -195,7 +225,7 @@ body.f-filters #filters {
     border-color: #29a7e1;
     color: #ffffff;
 }
-#filters .f-foot {
+.f-panel .f-foot {
     display: flex;
     flex: none;
     justify-content: space-between;
@@ -203,12 +233,12 @@ body.f-filters #filters {
     padding: 12px 20px;
     border-top: 1px solid #e9ecef;
 }
-#filters .f-foot .btn-link {
+.f-panel .f-foot .btn-link {
     padding-left: 0;
     color: #343a40;
     font-weight: 600;
 }
-#filters .f-foot .btn-primary {
+.f-panel .f-foot .btn-primary {
     padding: 10px 20px;
     border-radius: 10px;
     border-color: #29a7e1;
@@ -283,13 +313,13 @@ body.f-filters #filters {
     #filter {
         position: static;
     }
-    body.f-filters {
+    body.f-filters, body.f-cubes {
         overflow: hidden;
     }
-    body.f-filters #filters-cover {
+    body.f-filters #filters-cover, body.f-cubes #filters-cover {
         display: block;
     }
-    #filters {
+    .f-panel {
         position: fixed;
         top: auto;
         right: 0;
@@ -303,10 +333,14 @@ body.f-filters #filters {
         transition: transform 0.25s, visibility 0s 0.25s;
         padding-bottom: env(safe-area-inset-bottom);
     }
-    body.f-filters #filters {
+    #cube-menu {
+        left: 0;
+        width: auto;
+    }
+    body.f-filters #filters, body.f-cubes #cube-menu {
         transition: transform 0.25s;
     }
-    #filters .f-handle {
+    .f-panel .f-handle {
         display: block;
         flex: none;
         width: 44px;
@@ -315,7 +349,7 @@ body.f-filters #filters {
         border-radius: 3px;
         background: #ced4da;
     }
-    #filters .f-head {
+    .f-panel .f-head {
         display: flex;
         flex: none;
         justify-content: space-between;
@@ -323,15 +357,15 @@ body.f-filters #filters {
         padding: 6px 20px;
         border-bottom: 1px solid #e9ecef;
     }
-    #filters .f-head h5 {
+    .f-panel .f-head h5 {
         margin: 0;
     }
-    #filters .f-head .close {
+    .f-panel .f-head .close {
         padding: 6px 10px;
         margin-right: -10px;
         font-size: 32px;
     }
-    #filters .f-option span {
+    .f-panel .f-option span {
         padding: 9px 16px;
     }
 }
@@ -356,8 +390,9 @@ body.f-filters #filters {
     color: #28a745;
     font-weight: bold;
 }
+/* every page and the timer: the content 10px under the navbar and 15px from the sides; here the tiles have 5px of margin */
 #algorithms {
-    padding: 5px;
+    padding: 5px 10px;
     /*display: inline-block;*/
     list-style: none;
 }
@@ -459,7 +494,7 @@ h3 {
 @media (max-width: 575.98px) {
     /* 3 on a row, sharing the whole width */
     #algorithms {
-        padding: 3px;
+        padding: 7px 12px;
     }
     .algorithm {
         width: calc(33.333% - 6px);
@@ -636,8 +671,8 @@ body.f-icons .f-text .formula:before{
 }
 
 /* a white card on the dark page */
-#report-page {
-    padding: 10px;
+#report-page, #login-page {
+    padding: 10px 15px;
 }
 #report-card {
     max-width: 800px;
@@ -777,14 +812,16 @@ body.f-icons .f-text .formula:before{
 #timer {
     display: none;
     position: fixed;
-    top: 0;
+    top: 62px;
+    top: calc(62px + env(safe-area-inset-top));
     right: 0;
     bottom: 0;
     left: 0;
     z-index: 1060;
-    padding: 15px;
+    /* the padding and the background of #face-page, so the header stays in place from one to the other */
+    padding: 10px 15px 15px;
     overflow: auto;
-    background: #212529;
+    background: #343a40;
     color: #ffffff;
     text-align: center;
     cursor: pointer;
@@ -797,18 +834,11 @@ body.f-timer #timer {
 }
 @supports (padding-top: env(safe-area-inset-top)) {
     #timer {
-        padding: calc(15px + env(safe-area-inset-top)) calc(15px + env(safe-area-inset-right)) calc(15px + env(safe-area-inset-bottom)) calc(15px + env(safe-area-inset-left));
+        padding: 10px calc(15px + env(safe-area-inset-right)) calc(15px + env(safe-area-inset-bottom)) calc(15px + env(safe-area-inset-left));
     }
 }
-/* from a tablet up the navbar stays over the timer; while the time runs #timer-cover is over it, so any tap is a stop */
-@media (min-width: 768px) {
-    #timer {
-        top: 62px;
-        top: calc(62px + env(safe-area-inset-top));
-        padding-top: 15px;
-    }
-}
-/* one row: "Reset" and the edit button of the solves, the title in the middle, the cube on the right */
+/* the navbar (the logo and the title) stays over the timer, as on the pages; while the time runs #timer-cover is over it, so any tap is a stop */
+/* one row: "Reset" and the edit button of the solves, the title in the middle */
 #timer-header {
     position: relative;
     height: 40px;
@@ -821,24 +851,6 @@ body.f-timer #timer {
 }
 #timer.f-alg #timer-title {
     display: block;
-}
-/* the cube of the simple timer */
-#timer-cube {
-    position: absolute;
-    top: 4px;
-    right: 0;
-    width: 130px;
-    height: 32px;
-    padding: 0 8px;
-    border: 1px solid #f8f9fa;
-    border-radius: 0.2rem;
-    background: #212529;
-    color: #ffffff;
-    font-size: 16px;
-    cursor: pointer;
-}
-#timer.f-alg #timer-cube {
-    display: none;
 }
 /* next to "Reset" */
 #timer-edit {
@@ -1095,25 +1107,11 @@ body.f-icons #timer-info .formula:before {
     height: 40px;
     margin-bottom: 10px;
 }
-#face-size {
-    width: 90px;
-    height: 32px;
-    margin: 4px 6px 0 0;
-    padding: 0 8px;
-    border: 1px solid #f8f9fa;
-    border-radius: 0.2rem;
-    background: #212529;
-    color: #ffffff;
-    font-size: 16px;
-    vertical-align: top;
-    cursor: pointer;
-}
+/* on the left, as "Reset" in the timer */
 #face-scramble {
-    height: 32px;
-    margin-top: 4px;
-    padding: 0 14px;
-    font-size: 16px;
-    vertical-align: top;
+    position: absolute;
+    top: 4px;
+    left: 0;
 }
 #face-hint {
     margin-bottom: 15px;
@@ -1189,8 +1187,8 @@ body.f-icons #timer-info .formula:before {
         padding-bottom: 62px;
         padding-bottom: calc(62px + env(safe-area-inset-bottom));
     }
-    #report-page {
-        padding: 6px 6px 68px;
+    #report-page, #login-page {
+        padding-bottom: 68px;
         padding-bottom: calc(68px + env(safe-area-inset-bottom));
     }
     #report-card {
