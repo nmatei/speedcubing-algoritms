@@ -1091,14 +1091,33 @@ body.f-icons #timer-info .formula:before {
     font-size: 18px;
 }
 #prompt-box .f-actions {
-    margin-top: 10px;
+    margin-top: 20px;
     text-align: right;
 }
-/* the buttons go on a second row when there are many */
 #prompt-box .btn {
-    min-width: 64px;
-    margin: 10px 0 0 10px;
+    min-width: 80px;
+    margin-left: 10px;
     padding: 8px 14px;
+}
+/* the choices: one row over the actions, as wide as the box */
+#prompt-box .f-choices {
+    display: flex;
+    margin: 20px 0 0 -10px;
+}
+#prompt-box .f-choices .btn {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 4px;
+}
+/* the dot of the selected choice */
+#prompt-box .f-choices .f-on:before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #28a745;
 }
 
 /* the Face page: one face with random colors */

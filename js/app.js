@@ -623,17 +623,20 @@ var SpeedCubing = {
     },
 
     // a popup with a button for each choice ({value, text, cls}) and "Cancel";
-    // onPick gets the value of the pressed one, a cancel calls nothing
-    prompt: function(message, buttons, onPick) {
+    // onPick gets the value of the pressed one, a cancel calls nothing;
+    // choices: optional buttons on a row of their own, over the others
+    prompt: function(message, buttons, onPick, choices) {
+        function html(button) {
+            return '<button type="button" class="btn ' + button.cls + '" value="' + button.value + '">' + button.text + '</button>';
+        }
         var el = $([
             '<div id="prompt">',
                 '<div id="prompt-box">',
                     '<div class="f-message">', message, '</div>',
+                    choices ? '<div class="f-choices">' + choices.map(html).join('') + '</div>' : '',
                     '<div class="f-actions">',
                         '<button type="button" class="btn btn-outline-secondary" value="">Cancel</button>',
-                        buttons.map(function (button) {
-                            return '<button type="button" class="btn ' + button.cls + '" value="' + button.value + '">' + button.text + '</button>';
-                        }).join(''),
+                        buttons.map(html).join(''),
                     '</div>',
                 '</div>',
             '</div>'
@@ -1373,15 +1376,16 @@ $('#timer-session-list').on('click', '.f-ms', function () {
         solve = SpeedCubing.getSession()[index],
         penalty = typeof solve === 'number' ? 'OK' : solve[1];
     if (SpeedCubing.timer.editing) {
-        SpeedCubing.prompt('Solve ' + (index + 1) + ': <strong>' + SpeedCubing.solveText(solve) + '</strong>', ['OK', '+2', 'DNF'].map(function (value) {
-            return {value: value, text: value, cls: value === penalty ? 'btn-primary' : 'btn-outline-primary'};
-        }).concat({value: 'delete', text: 'Delete', cls: 'btn-danger'}), function (value) {
+        // OK is no penalty; the one the solve has is marked with a dot
+        SpeedCubing.prompt('Solve ' + (index + 1) + ': <strong>' + SpeedCubing.solveText(solve) + '</strong>', [{value: 'delete', text: 'Delete', cls: 'btn-danger'}], function (value) {
             if (value === 'delete') {
                 SpeedCubing.removeSolve(index);
             } else {
                 SpeedCubing.setPenalty(index, value === 'OK' ? '' : value);
             }
-        });
+        }, ['OK', '+2', 'DNF'].map(function (value) {
+            return {value: value, text: value, cls: 'btn-outline-primary' + (value === penalty ? ' f-on' : '')};
+        }));
     }
 });
 $('#timer-add').click(function () {
