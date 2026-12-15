@@ -808,7 +808,7 @@ body.f-timer #timer {
         padding-top: 15px;
     }
 }
-/* one row: "Reset", the title or the cube in the middle, the close button */
+/* one row: "Reset" and the edit button of the solves, the title in the middle, the cube on the right */
 #timer-header {
     position: relative;
     height: 40px;
@@ -824,9 +824,11 @@ body.f-timer #timer {
 }
 /* the cube of the simple timer */
 #timer-cube {
+    position: absolute;
+    top: 4px;
+    right: 0;
     width: 130px;
     height: 32px;
-    margin-top: 4px;
     padding: 0 8px;
     border: 1px solid #f8f9fa;
     border-radius: 0.2rem;
@@ -838,16 +840,15 @@ body.f-timer #timer {
 #timer.f-alg #timer-cube {
     display: none;
 }
-#timer-close {
+/* next to "Reset" */
+#timer-edit {
+    display: none;
     position: absolute;
-    top: 0;
-    right: 0;
-    float: none;
-    height: 40px;
-    padding: 0 10px;
-    color: #ffffff;
-    font-size: 40px;
-    line-height: 36px;
+    top: 4px;
+    left: 64px;
+}
+#timer.f-session #timer-edit {
+    display: block;
 }
 #timer-info {
     min-height: 80px;
@@ -950,6 +951,20 @@ body.f-timer #timer {
     display: inline-block;
     width: 66px;
     text-align: right;
+}
+/* the mark of a solve that a tap deletes, in the 14px left on its row */
+#timer-session-list .f-del {
+    display: none;
+    width: 14px;
+    text-align: right;
+    color: #dc3545;
+    font-weight: bold;
+}
+#timer.f-editing #timer-session-list .f-del {
+    display: inline-block;
+}
+#timer.f-editing #timer-session-list li {
+    cursor: pointer;
 }
 /* in the header, away from where the timer is tapped */
 #timer-session-new, #timer-reset {

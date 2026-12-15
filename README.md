@@ -14,6 +14,7 @@ Preview [Speed-Cubing App](https://nmatei.github.io/speedcubing-algoritms/)
 - [x] Mark algorithm as Known, show only Known or To learn
 - [x] Timer inside each algorithm, the result can be added to its average
 - [x] Simple timer with a random scramble, for 2x2 to 7x7 and Megaminx, with the times kept for each cube
+- [x] Delete single times of the simple timer (the pencil button)
 - [x] The open algorithm or timer stays after a refresh (`#OLL-22`, `#timer`, `#timer/OLL-22`)
 - [x] Sort by algorithm average (to practice the slowest)
 - [x] Report with the progress of each set, the slowest algorithms, the ones to learn and the ones without a time

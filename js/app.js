@@ -26,7 +26,8 @@ var SpeedCubing = {
         ms: 0,
         hold: null,
         tick: null,
-        wakeLock: null
+        wakeLock: null,
+        editing: false // the solves of the session can be deleted
     },
     // 7 segment digits (LCD look): the polygon of each segment and the segments of each digit
     segments: {
@@ -534,7 +535,15 @@ var SpeedCubing = {
     setTimerState: function(state) {
         SpeedCubing.timer.state = state;
         $('#timer').removeClass('f-idle f-holding f-ready f-running f-stopped').addClass('f-' + state);
-        $('#timer-hint').text(SpeedCubing.timerHints[state]);
+        $('#timer-hint').text(SpeedCubing.timer.editing ? 'Tap a time to delete it' : SpeedCubing.timerHints[state]);
+    },
+
+    // while editing a tap on a solve deletes it and the timer does not start
+    setTimerEditing: function(on) {
+        SpeedCubing.timer.editing = on;
+        $('#timer').toggleClass('f-editing', on);
+        $('#timer-edit').toggleClass('active', on);
+        SpeedCubing.setTimerState(SpeedCubing.timer.state);
     },
 
     showTimerInfo: function() {
@@ -565,9 +574,12 @@ var SpeedCubing = {
         return SpeedCubing.settings.sessions[SpeedCubing.settings.cube] || [];
     },
 
-    showSession: function() {
+    // keepScroll: after a delete the list stays where it was
+    showSession: function(keepScroll) {
         var session = SpeedCubing.getSession(),
             count = session.length,
+            list = $('#timer-session-list'),
+            top = keepScroll ? list.scrollTop() : 100000,
             sum = 0;
         session.forEach(function (ms) {
             sum += ms;
@@ -575,9 +587,24 @@ var SpeedCubing = {
         $('#timer').toggleClass('f-session', !SpeedCubing.timer.id && count > 0);
         $('#timer-session-avg').html(count ? 'Avg ' + SpeedCubing.timeText([sum / count, count]) : '');
         // in order, scrolled to the newest
-        $('#timer-session-list').html(session.map(function (ms, index) {
-            return '<li><span class="f-nr">' + (index + 1) + '.</span><span class="f-ms">' + SpeedCubing.formatTime(ms) + '</span></li>';
-        }).join('')).scrollTop(100000);
+        list.html(session.map(function (ms, index) {
+            return '<li data-index="' + index + '"><span class="f-nr">' + (index + 1) + '.</span><span class="f-ms">' + SpeedCubing.formatTime(ms) + '</span><span class="f-del">&times;</span></li>';
+        }).join('')).scrollTop(top);
+    },
+
+    removeSolve: function(index) {
+        var sessions = SpeedCubing.settings.sessions,
+            cube = SpeedCubing.settings.cube,
+            session = SpeedCubing.getSession().slice();
+        session.splice(index, 1);
+        if (session.length) {
+            sessions[cube] = session;
+        } else {
+            delete sessions[cube];
+            SpeedCubing.setTimerEditing(false);
+        }
+        SpeedCubing.save({sessions: sessions});
+        SpeedCubing.showSession(true);
     },
 
     resetSession: function() {
@@ -590,6 +617,7 @@ var SpeedCubing = {
         SpeedCubing.showSession();
         SpeedCubing.showTimerInfo();
         SpeedCubing.setTimerState('idle');
+        SpeedCubing.setTimerEditing(false);
     },
 
     // keeps the screen on while the timer is open, where the browser can do it
@@ -637,6 +665,7 @@ var SpeedCubing = {
         $('#timer-time').html(SpeedCubing.timeDigits(0));
         SpeedCubing.showTimerInfo();
         SpeedCubing.setTimerState('idle');
+        SpeedCubing.setTimerEditing(false);
         $('body').addClass('f-timer');
         // the navbar and, on phones, #tabs stay around the timer
         $('#page-title').text('Timer');
@@ -649,6 +678,7 @@ var SpeedCubing = {
         var timer = SpeedCubing.timer;
         clearTimeout(timer.hold);
         clearInterval(timer.tick);
+        SpeedCubing.setTimerEditing(false);
         $('body').removeClass('f-timer');
         $('.f-open-timer').removeClass('active');
         $('#page-title').text(SpeedCubing.pages[SpeedCubing.page]);
@@ -783,10 +813,11 @@ var SpeedCubing = {
     },
 
     // buttons keep their click, the header does nothing, and the list of solves can be scrolled when the
-    // time is not running (while it runs #timer-cover is over all of them, so any tap is a stop)
+    // time is not running (while it runs #timer-cover is over all of them, so any tap is a stop);
+    // nothing starts the timer while the solves are edited
     timerSkip: function(event) {
         var target = $(event.target);
-        return target.closest('button, #timer-header').length > 0 ||
+        return SpeedCubing.timer.editing || target.closest('button, #timer-header').length > 0 ||
             (SpeedCubing.timer.state !== 'running' && target.closest('#timer-session-list').length > 0);
     },
 
@@ -1146,6 +1177,12 @@ $(document).on('keydown', function (event) {
     if (!$('body').hasClass('f-timer')) {
         return;
     }
+    if (SpeedCubing.timer.editing) {
+        if (event.which === 27) {
+            SpeedCubing.setTimerEditing(false);
+        }
+        return;
+    }
     if (event.which === 27) {
         SpeedCubing.closeTimer();
     } else if (event.which === 32 || SpeedCubing.timer.state === 'running') {
@@ -1154,14 +1191,23 @@ $(document).on('keydown', function (event) {
     }
 });
 $(document).on('keyup', function (event) {
-    if ($('body').hasClass('f-timer') && event.which === 32 && !$('#prompt').length) {
+    if ($('body').hasClass('f-timer') && event.which === 32 && !$('#prompt').length && !SpeedCubing.timer.editing) {
         event.preventDefault();
         SpeedCubing.timerRelease();
     }
 });
 
-$('#timer-close').click(function () {
-    SpeedCubing.closeTimer();
+$('#timer-edit').click(function () {
+    $(this).blur();
+    SpeedCubing.setTimerEditing(!SpeedCubing.timer.editing);
+});
+$('#timer-session-list').on('click', 'li', function () {
+    var index = $(this).data('index');
+    if (SpeedCubing.timer.editing) {
+        SpeedCubing.confirm('Delete solve ' + (index + 1) + ': <strong>' + SpeedCubing.formatTime(SpeedCubing.getSession()[index]) + '</strong>?', 'Delete', function () {
+            SpeedCubing.removeSolve(index);
+        });
+    }
 });
 $('#timer-add').click(function () {
     var timer = SpeedCubing.timer;
@@ -1193,6 +1239,7 @@ $('#timer-cube').change(function () {
     SpeedCubing.showSession();
     SpeedCubing.showTimerInfo();
     SpeedCubing.setTimerState('idle');
+    SpeedCubing.setTimerEditing(false);
 });
 // the browser drops the wake lock when the page is hidden
 $(document).on('visibilitychange', function () {
