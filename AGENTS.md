@@ -137,12 +137,16 @@ API). Every push to `master` publishes the whole repo root.
 - Timer — the `#timer` overlay. Opened on an algorithm, the result goes into its time
   only when the user presses "Add to average". Opened from the navbar, it is the simple
   timer: the user picks a cube in `#cube` (`settings.cube`, a key of
-  `SpeedCubing.cubes`: `2x2` to `7x7`, `Megaminx`), gets a random scramble for it (random
-  moves, not a random state) and a session for each cube: the list of solves
-  (`settings.sessions[<cube>]`, in ms) and their average, saved until the user presses
-  "Reset" and confirms. The pencil in the header (`#timer-edit`, class `f-editing` on
-  `#timer`) lets the user delete single solves: a tap on a solve deletes it, after a
-  confirm that shows its time, and the timer does not start. The timer has no close button: the user leaves
+  `SpeedCubing.cubes`: `2x2` to `7x7`, `3x3 OH`, `Megaminx`, `Pyraminx`, `Skewb`,
+  `Square-1`, `Clock`), gets a random scramble for it (random moves, not a random state)
+  and a session for each cube: the list of solves (`settings.sessions[<cube>]`) and their
+  average, saved until the user presses "Reset" and confirms. A solve is its ms, or
+  `[ms, '+2']` or `[ms, 'DNF']` with a penalty (`SpeedCubing.solveTime`): `+2` adds 2
+  seconds, a `DNF` is counted but is not in the average. The list has 5 solves on a row,
+  as a round of a competition, with the number of the row. The pencil in the header
+  (`#timer-edit`, class `f-editing` on `#timer`) lets the user change single solves: a tap
+  on a solve opens a popup (`SpeedCubing.prompt`) with `OK` (no penalty), `+2`, `DNF` and
+  `Delete`, and the timer does not start. The timer has no close button: the user leaves
   it from the navbar or with `Esc`. On phones `#tabs` stays under the timer, with `.f-open-timer`
   `active`, and the timer is over it only while the time runs (`f-running`). While the
   timer is open the screen is kept on with the Screen Wake Lock API, where the browser

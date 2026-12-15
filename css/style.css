@@ -930,9 +930,9 @@ body.f-timer #timer {
 #timer-session-avg {
     font-size: 18px;
 }
-/* 3 solves on a row, as a table: the numbers and the times are right aligned in their columns */
+/* 5 solves on a row, as a round of a competition: the number of the row, then the times, right aligned in their columns */
 #timer-session-list {
-    width: 330px;
+    width: 400px;
     max-width: 100%;
     max-height: 30vh;
     margin: 10px auto;
@@ -941,42 +941,50 @@ body.f-timer #timer {
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
     list-style: none;
-    text-align: left;
-    font-size: 0;
     cursor: default;
 }
 #timer-session-list li {
-    display: inline-block;
-    width: 33.33%;
+    display: flex;
     font-size: 16px;
     line-height: 26px;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 #timer-session-list .f-nr {
-    display: inline-block;
-    width: 30px;
+    flex: none;
+    width: 24px;
     text-align: right;
     color: #8898a9;
 }
 #timer-session-list .f-ms {
-    display: inline-block;
-    width: 66px;
+    flex: none;
+    width: calc(20% - 5px);
     text-align: right;
 }
-/* the mark of a solve that a tap deletes, in the 14px left on its row */
-#timer-session-list .f-del {
-    display: none;
-    width: 14px;
-    text-align: right;
-    color: #dc3545;
-    font-weight: bold;
+#timer-session-list .f-penalty {
+    color: #ffc107;
 }
-#timer.f-editing #timer-session-list .f-del {
-    display: inline-block;
-}
-#timer.f-editing #timer-session-list li {
+/* the solves that a tap changes */
+#timer.f-editing #timer-session-list .f-ms {
+    text-decoration: underline dotted;
     cursor: pointer;
+}
+/* a narrow phone: "1:23.45+" must fit in a fifth of the row */
+@media (max-width: 399.98px) {
+    #timer-session-list li {
+        font-size: 13px;
+    }
+    #timer-session-list .f-nr {
+        width: 18px;
+    }
+    #timer-session-list .f-ms {
+        width: calc(20% - 4px);
+    }
+}
+@media (max-width: 359.98px) {
+    #timer-session-list li {
+        font-size: 12px;
+    }
 }
 /* in the header, away from where the timer is tapped */
 #timer-session-new, #timer-reset {
@@ -1053,11 +1061,7 @@ body.f-icons #timer-info .formula:before {
         margin: 0 10px 0 0;
     }
     #timer-session-list {
-        width: 550px;
         margin: 5px auto;
-    }
-    #timer-session-list li {
-        width: 20%;
     }
 }
 
@@ -1087,12 +1091,13 @@ body.f-icons #timer-info .formula:before {
     font-size: 18px;
 }
 #prompt-box .f-actions {
-    margin-top: 20px;
+    margin-top: 10px;
     text-align: right;
 }
+/* the buttons go on a second row when there are many */
 #prompt-box .btn {
-    min-width: 80px;
-    margin-left: 10px;
+    min-width: 64px;
+    margin: 10px 0 0 10px;
     padding: 8px 14px;
 }
 

@@ -12,7 +12,7 @@ var SpeedCubing = {
         known: [],
         times: {}, // {'OLL-22': [average in ms, number of solves]}
         cube: '3x3', // the cube of the simple timer, a key of SpeedCubing.cubes
-        sessions: {}, // {'3x3': [solves in ms]} of the simple timer, kept until a reset
+        sessions: {}, // {'3x3': [solves]} of the simple timer, kept until a reset; a solve: see SpeedCubing.solveTime
         faceSize: 3 // the size of the Face view
     },
     alg: {},
@@ -27,7 +27,7 @@ var SpeedCubing = {
         hold: null,
         tick: null,
         wakeLock: null,
-        editing: false // the solves of the session can be deleted
+        editing: false // the solves of the session can be changed or deleted
     },
     // 7 segment digits (LCD look): the polygon of each segment and the segments of each digit
     segments: {
@@ -56,7 +56,13 @@ var SpeedCubing = {
         '5x5': {length: 60, long: true, moves: [['U', 'D', 'Uw', 'Dw'], ['L', 'R', 'Lw', 'Rw'], ['F', 'B', 'Fw', 'Bw']]},
         '6x6': {length: 80, long: true, moves: [['U', 'D', 'Uw', 'Dw', '3Uw'], ['L', 'R', 'Lw', 'Rw', '3Rw'], ['F', 'B', 'Fw', 'Bw', '3Fw']]},
         '7x7': {length: 100, long: true, moves: [['U', 'D', 'Uw', 'Dw', '3Uw', '3Dw'], ['L', 'R', 'Lw', 'Rw', '3Lw', '3Rw'], ['F', 'B', 'Fw', 'Bw', '3Fw', '3Bw']]},
-        'Megaminx': {long: true}
+        '3x3 OH': {length: 20, moves: [['U', 'D'], ['L', 'R'], ['F', 'B']]},
+        'Megaminx': {long: true},
+        // turns: the ends a move can have, when not all 3; tips: turned at the end, each one or not
+        'Pyraminx': {length: 10, turns: ['', '’'], moves: [['U'], ['L'], ['R'], ['B']], tips: ['u', 'l', 'r', 'b']},
+        'Skewb': {length: 10, turns: ['', '’'], moves: [['R'], ['U'], ['L'], ['B']]},
+        'Square-1': {},
+        'Clock': {}
     },
 
     faceColors: ['#f1efe2', '#07f104', '#ffff00', '#ffa500', '#ff2c0a', '#0082df'],
@@ -381,7 +387,7 @@ var SpeedCubing = {
     // random moves, not a random state
     randomScramble: function(name) {
         var cube = SpeedCubing.cubes[name],
-            turns = ['', '’', '2'],
+            turns = cube.turns || ['', '’', '2'],
             moves = [],
             used = [],
             last = -1,
@@ -400,8 +406,18 @@ var SpeedCubing = {
             }
             return moves.join('<br>');
         }
+        if (name === 'Square-1') {
+            return SpeedCubing.squareScramble();
+        }
+        if (name === 'Clock') {
+            // WCA notation: each pin or side with a number of hours, y2 turns the clock over
+            return 'UR DR DL UL U R D L ALL y2 U R D L ALL'.split(' ').map(function (pin) {
+                var hours = Math.floor(Math.random() * 12) - 5;
+                return pin === 'y2' ? pin : pin + Math.abs(hours) + (hours < 0 ? '-' : '+');
+            }).join(' ');
+        }
         while (moves.length < cube.length) {
-            axis = Math.floor(Math.random() * 3);
+            axis = Math.floor(Math.random() * cube.moves.length);
             move = cube.moves[axis][Math.floor(Math.random() * cube.moves[axis].length)];
             // not the same move twice while the moves stay on the same axis
             if (axis !== last) {
@@ -411,7 +427,56 @@ var SpeedCubing = {
             }
             used.push(move);
             last = axis;
-            moves.push(move + turns[Math.floor(Math.random() * 3)]);
+            moves.push(move + turns[Math.floor(Math.random() * turns.length)]);
+        }
+        (cube.tips || []).forEach(function (tip) {
+            var turn = Math.floor(Math.random() * 3);
+            if (turn) {
+                moves.push(tip + turns[turn - 1]);
+            }
+        });
+        return moves.join(' ');
+    },
+
+    // Square-1, WCA notation: (x,y) turns the top and the bottom by x and y twelfths, / is the slice.
+    // A layer is 12 places with the piece in each (a corner takes 2), counted from the front end of the
+    // slice: the top to the left, the bottom to the right. The slice goes between places 11|0 and 5|6
+    // and swaps places 6-11 of the top with 0-5 of the bottom. Only the turns that leave no piece
+    // under the slice are used.
+    squareScramble: function() {
+        var top = [0, 0, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7],
+            bottom = [8, 9, 9, 10, 11, 11, 12, 13, 13, 14, 15, 15],
+            moves = [],
+            options,
+            move,
+            part,
+            x,
+            y;
+        function turn(layer, by) {
+            return layer.map(function (piece, place) {
+                return layer[(place - by + 12) % 12];
+            });
+        }
+        function open(layer, by) {
+            var turned = turn(layer, by);
+            return turned[11] !== turned[0] && turned[5] !== turned[6];
+        }
+        while (moves.length < 12) {
+            options = [];
+            for (x = -5; x <= 6; x++) {
+                for (y = -5; y <= 6; y++) {
+                    if ((x || y) && open(top, x) && open(bottom, y)) {
+                        options.push([x, y]);
+                    }
+                }
+            }
+            move = options[Math.floor(Math.random() * options.length)];
+            top = turn(top, move[0]);
+            bottom = turn(bottom, move[1]);
+            part = top.splice(6, 6);
+            top = top.concat(bottom.splice(0, 6));
+            bottom = part.concat(bottom);
+            moves.push('(' + move[0] + ',' + move[1] + ')/');
         }
         return moves.join(' ');
     },
@@ -554,13 +619,21 @@ var SpeedCubing = {
 
     // a popup instead of the browser confirm; onOk is called only when the user agrees
     confirm: function(message, ok, onOk) {
+        SpeedCubing.prompt(message, [{value: 'yes', text: ok, cls: 'btn-danger'}], onOk);
+    },
+
+    // a popup with a button for each choice ({value, text, cls}) and "Cancel";
+    // onPick gets the value of the pressed one, a cancel calls nothing
+    prompt: function(message, buttons, onPick) {
         var el = $([
             '<div id="prompt">',
                 '<div id="prompt-box">',
                     '<div class="f-message">', message, '</div>',
                     '<div class="f-actions">',
-                        '<button type="button" class="btn btn-outline-secondary" value="no">Cancel</button>',
-                        '<button type="button" class="btn btn-danger" value="yes">', ok, '</button>',
+                        '<button type="button" class="btn btn-outline-secondary" value="">Cancel</button>',
+                        buttons.map(function (button) {
+                            return '<button type="button" class="btn ' + button.cls + '" value="' + button.value + '">' + button.text + '</button>';
+                        }).join(''),
                     '</div>',
                 '</div>',
             '</div>'
@@ -571,22 +644,22 @@ var SpeedCubing = {
             // a click outside the box is a cancel
             if (button.length || event.target === el[0]) {
                 el.remove();
-                if (button.val() === 'yes') {
-                    onOk();
+                if (button.val()) {
+                    onPick(button.val());
                 }
             }
         });
         $('body').append(el);
-        el.find('button[value="no"]').focus();
+        el.find('button[value=""]').focus();
     },
 
     setTimerState: function(state) {
         SpeedCubing.timer.state = state;
         $('#timer').removeClass('f-idle f-holding f-ready f-running f-stopped').addClass('f-' + state);
-        $('#timer-hint').text(SpeedCubing.timer.editing ? 'Tap a time to delete it' : SpeedCubing.timerHints[state]);
+        $('#timer-hint').text(SpeedCubing.timer.editing ? 'Tap a time to change it' : SpeedCubing.timerHints[state]);
     },
 
-    // while editing a tap on a solve deletes it and the timer does not start
+    // while editing a tap on a solve changes or deletes it and the timer does not start
     setTimerEditing: function(on) {
         SpeedCubing.timer.editing = on;
         $('#timer').toggleClass('f-editing', on);
@@ -622,22 +695,61 @@ var SpeedCubing = {
         return SpeedCubing.settings.sessions[SpeedCubing.settings.cube] || [];
     },
 
-    // keepScroll: after a delete the list stays where it was
+    // a solve is its ms, or [ms, '+2'] or [ms, 'DNF'] with a penalty: the ms that count, null for a DNF
+    solveTime: function(solve) {
+        if (typeof solve === 'number') {
+            return solve;
+        }
+        return solve[1] === 'DNF' ? null : solve[0] + 2000;
+    },
+
+    solveText: function(solve) {
+        var ms = SpeedCubing.solveTime(solve);
+        return ms === null ? 'DNF' : SpeedCubing.formatTime(ms) + (ms === solve ? '' : '+');
+    },
+
+    // penalty: '', '+2' or 'DNF'
+    setPenalty: function(index, penalty) {
+        var session = SpeedCubing.getSession(),
+            ms = typeof session[index] === 'number' ? session[index] : session[index][0];
+        session[index] = penalty ? [ms, penalty] : ms;
+        SpeedCubing.save({sessions: SpeedCubing.settings.sessions});
+        SpeedCubing.showSession(true);
+    },
+
+    // keepScroll: after a change the list stays where it was
     showSession: function(keepScroll) {
         var session = SpeedCubing.getSession(),
             count = session.length,
             list = $('#timer-session-list'),
             top = keepScroll ? list.scrollTop() : 100000,
-            sum = 0;
-        session.forEach(function (ms) {
-            sum += ms;
+            sum = 0,
+            dnf = 0,
+            rows = [],
+            avg = '',
+            i;
+        session.forEach(function (solve) {
+            var ms = SpeedCubing.solveTime(solve);
+            if (ms === null) {
+                dnf++;
+            } else {
+                sum += ms;
+            }
         });
+        if (count) {
+            // a DNF is counted, but it is not in the average
+            avg = 'Avg ' + (count > dnf ? SpeedCubing.formatTime(sum / (count - dnf)) : 'DNF') +
+                ' <span class="f-count">(' + count + (count === 1 ? ' solve' : ' solves') + (dnf ? ', ' + dnf + ' DNF' : '') + ')</span>';
+        }
         $('#timer').toggleClass('f-session', !SpeedCubing.timer.id && count > 0);
-        $('#timer-session-avg').html(count ? 'Avg ' + SpeedCubing.timeText([sum / count, count]) : '');
-        // in order, scrolled to the newest
-        list.html(session.map(function (ms, index) {
-            return '<li data-index="' + index + '"><span class="f-nr">' + (index + 1) + '.</span><span class="f-ms">' + SpeedCubing.formatTime(ms) + '</span><span class="f-del">&times;</span></li>';
-        }).join('')).scrollTop(top);
+        $('#timer-session-avg').html(avg);
+        // 5 solves on a row, as a round of a competition; in order, scrolled to the newest
+        for (i = 0; i < count; i += 5) {
+            rows.push('<li><span class="f-nr">' + (i / 5 + 1) + '.</span>' + session.slice(i, i + 5).map(function (solve, index) {
+                return '<span class="f-ms' + (typeof solve === 'number' ? '' : ' f-penalty') + '" data-index="' + (i + index) + '">' + SpeedCubing.solveText(solve) + '</span>';
+            }).join('') + '</li>');
+        }
+        list.html(rows.join('')).scrollTop(top);
     },
 
     removeSolve: function(index) {
@@ -1256,11 +1368,19 @@ $('#timer-edit').click(function () {
     $(this).blur();
     SpeedCubing.setTimerEditing(!SpeedCubing.timer.editing);
 });
-$('#timer-session-list').on('click', 'li', function () {
-    var index = $(this).data('index');
+$('#timer-session-list').on('click', '.f-ms', function () {
+    var index = $(this).data('index'),
+        solve = SpeedCubing.getSession()[index],
+        penalty = typeof solve === 'number' ? 'OK' : solve[1];
     if (SpeedCubing.timer.editing) {
-        SpeedCubing.confirm('Delete solve ' + (index + 1) + ': <strong>' + SpeedCubing.formatTime(SpeedCubing.getSession()[index]) + '</strong>?', 'Delete', function () {
-            SpeedCubing.removeSolve(index);
+        SpeedCubing.prompt('Solve ' + (index + 1) + ': <strong>' + SpeedCubing.solveText(solve) + '</strong>', ['OK', '+2', 'DNF'].map(function (value) {
+            return {value: value, text: value, cls: value === penalty ? 'btn-primary' : 'btn-outline-primary'};
+        }).concat({value: 'delete', text: 'Delete', cls: 'btn-danger'}), function (value) {
+            if (value === 'delete') {
+                SpeedCubing.removeSolve(index);
+            } else {
+                SpeedCubing.setPenalty(index, value === 'OK' ? '' : value);
+            }
         });
     }
 });
