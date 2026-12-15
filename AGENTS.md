@@ -110,6 +110,11 @@ API). Every push to `master` publishes the whole repo root.
   no scroll. Room for `#tabs` is padding on each page element.
 - GitHub Pages publishes everything in the repo root, so any file added there becomes
   public at the site URL.
+- `apple-mobile-web-app-status-bar-style` is `black`, not `black-translucent`: with the
+  page drawn under the status bar, iOS 27 puts a blur over the top of `#settings` and the
+  height of the navbar is wrong (seen on the owner's iPhone 12 and tablet, saved to the
+  home screen). iOS reads this meta only at "Add to Home Screen", so a change needs the
+  icon removed and added again.
 
 ## Domain context
 - `F2L`, `OLL`, `PLL` — the three algorithm sets (stages of the CFOP method), and the
